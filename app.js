@@ -1,6 +1,7 @@
 let isQuizActive = false;
     let isAnswering = false;
     let isAudioPlayingPhase = false;
+    let isUserReplayPhase = false; // 是否為使用者主動按「重聽」的播放中
 
     window.addEventListener("beforeunload", (e) => {
       if (isQuizActive) {
@@ -165,7 +166,7 @@ let isQuizActive = false;
     const BADGES_KEY = "gram_b_badges_data";
 
     function updateStreakOnQuizComplete() {
-      const today = new Date().toISOString().split('T')[0];
+      const today = new Date().toLocaleDateString('sv-SE');
       let data = { lastDate: "", streak: 0 };
       try {
         data = JSON.parse(localStorage.getItem(STREAK_KEY)) || data;
@@ -195,10 +196,9 @@ let isQuizActive = false;
       try {
         badges = JSON.parse(localStorage.getItem(BADGES_KEY)) || [];
       } catch (e) {}
-      if (!badges.includes(badgeId)) {
-        badges.push(badgeId);
-        localStorage.setItem(BADGES_KEY, JSON.stringify(badges));
-      }
+      if (badges.includes(badgeId)) return;
+      badges.push(badgeId);
+      localStorage.setItem(BADGES_KEY, JSON.stringify(badges));
       renderGamifyStatus();
     }
 
@@ -357,10 +357,18 @@ let isQuizActive = false;
     let previewTimer = null;
     let timeLeft = 6;
     const TOTAL_TIME = 6;
+    const GRAMMAR_TIME = 15;
+
+    // 文法題需要閱讀整句，給 15 秒；聽力與單字維持 6 秒
+    function getTotalTime() {
+      const q = currentQuestions[currentIdx];
+      return (q && getEffectiveModule(q) === "grammar") ? GRAMMAR_TIME : TOTAL_TIME;
+    }
     const PREVIEW_TIME = 3;
 
     window.currentActiveUtterance = null;
     let ttsWatchdogTimer = null;
+    let speechStartTimer = null; // playSpeech 延遲 50ms 開始播放的計時器
 
     const STORAGE_KEY = "gram_b_quiz_mistakes";
 
@@ -405,7 +413,6 @@ let isQuizActive = false;
     function clearMistakeHistory() {
       if (confirm("確定要清空所有累積的錯題記錄嗎？")) {
         localStorage.removeItem(STORAGE_KEY);
-        unlockBadge("clean");
         renderAnalysisScreen();
       }
     }
@@ -427,6 +434,32 @@ let isQuizActive = false;
     }
     initVoices();
 
+    // 語音清單是非同步載入的：開始測驗前先等英文語音就緒（最多 1.5 秒），
+    // 避免第一題因為清單還沒載好而用到系統預設的中文語音
+    function hasEnglishVoice() {
+      return window.speechSynthesis.getVoices().some(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+    }
+    function waitForVoices(callback) {
+      if (!('speechSynthesis' in window) || hasEnglishVoice()) { callback(); return; }
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        cachedVoices = window.speechSynthesis.getVoices();
+        callback();
+      };
+      window.speechSynthesis.addEventListener('voiceschanged', () => { if (hasEnglishVoice()) finish(); });
+      setTimeout(finish, 1500);
+    }
+
+    let noEnglishVoiceWarned = false;
+    function warnNoEnglishVoice() {
+      if (noEnglishVoiceWarned) return;
+      noEnglishVoiceWarned = true;
+      const hint = document.getElementById("listen-hint");
+      if (hint) hint.textContent = "⚠️ 這台電腦找不到英文語音，發音可能變成中文腔。請改用 Chrome 或 Edge，或在 Windows 設定中安裝「英文（美國）」語音。";
+    }
+
     function stopAllAudio() {
       if (audioTimer) {
         clearTimeout(audioTimer);
@@ -435,6 +468,10 @@ let isQuizActive = false;
       if (ttsWatchdogTimer) {
         clearTimeout(ttsWatchdogTimer);
         ttsWatchdogTimer = null;
+      }
+      if (speechStartTimer) {
+        clearTimeout(speechStartTimer);
+        speechStartTimer = null;
       }
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
@@ -461,6 +498,12 @@ let isQuizActive = false;
     }
 
     // 修正 7：控制選項按鈕鎖定與解鎖 (防止審題預覽期間誤觸)
+    // 審題預覽期間在選項區加上鎖定外觀（變淡、禁止游標），作答後的停用不受影響
+    function setPreviewLock(on) {
+      const box = document.getElementById("options-container");
+      if (box) box.classList.toggle("preview-locked", on);
+    }
+
     function setOptionButtonsDisabled(disabledState) {
       const buttons = document.querySelectorAll(".opt-btn");
       buttons.forEach(b => {
@@ -491,6 +534,23 @@ let isQuizActive = false;
 
         if (isPreviewPhase) {
           resumePreviewCountdown();
+        } else if (isAudioPlayingPhase && isUserReplayPhase) {
+          // 重聽途中暫停：恢復後重新播放重聽內容，播完接續剩餘秒數
+          setOptionButtonsDisabled(false);
+          const badgeElem = document.getElementById("timer-badge");
+          if (badgeElem) {
+            badgeElem.classList.remove("preview", "warning", "danger");
+            badgeElem.classList.add("waiting");
+            badgeElem.textContent = "🎧 聆聽中...";
+          }
+          playCurrentAudio(() => {
+            isAudioPlayingPhase = false;
+            isUserReplayPhase = false;
+            if (!isPaused && isQuizActive && !isAnswering) {
+              updateAudioReplayButton();
+              resumeQuestionTimer();
+            }
+          }, true);
         } else if (isAudioPlayingPhase) {
           setOptionButtonsDisabled(false);
           const badgeElem = document.getElementById("timer-badge");
@@ -515,6 +575,7 @@ let isQuizActive = false;
 
     function resumePreviewCountdown() {
       setOptionButtonsDisabled(true);
+      setPreviewLock(true);
       let pTime = pausedPreviewTimeLeft > 0 ? pausedPreviewTimeLeft : PREVIEW_TIME;
       const badgeElem = document.getElementById("timer-badge");
       const barElem = document.getElementById("timer-bar");
@@ -537,6 +598,7 @@ let isQuizActive = false;
           isPreviewPhase = false;
           isAudioPlayingPhase = true;
           setOptionButtonsDisabled(false);
+          setPreviewLock(false);
           
           if (badgeElem) {
             badgeElem.classList.remove("preview");
@@ -555,7 +617,7 @@ let isQuizActive = false;
     }
 
     function resumeQuestionTimer() {
-      timeLeft = pausedTimeLeft > 0 ? pausedTimeLeft : TOTAL_TIME;
+      timeLeft = pausedTimeLeft > 0 ? pausedTimeLeft : getTotalTime();
       updateTimerVisuals(timeLeft);
 
       questionTimer = setInterval(() => {
@@ -577,12 +639,13 @@ let isQuizActive = false;
       if (!badgeElem || !barElem) return;
 
       badgeElem.classList.remove("waiting", "warning", "danger", "preview");
-      barElem.style.width = `${(sec / TOTAL_TIME) * 100}%`;
+      const total = getTotalTime();
+      barElem.style.width = `${(sec / total) * 100}%`;
 
-      if (sec >= 4) {
+      if (sec > total * 0.5) {
         barElem.style.backgroundColor = "#22c55e";
         badgeElem.innerHTML = `⏳ 倒數: <b id="timer-sec" style="font-size: 16px;">${sec}</b> 秒`;
-      } else if (sec >= 2) {
+      } else if (sec > total * 0.25) {
         barElem.style.backgroundColor = "#eab308";
         badgeElem.classList.add("warning");
         badgeElem.innerHTML = `⚠️ 剩餘: <b id="timer-sec" style="font-size: 16px;">${sec}</b> 秒`;
@@ -598,6 +661,7 @@ let isQuizActive = false;
       isPreviewPhase = true;
       // 修正 7：預覽期間鎖定所有選項按鈕，避免手滑誤觸
       setOptionButtonsDisabled(true);
+      setPreviewLock(true);
 
       let pTime = PREVIEW_TIME;
       pausedPreviewTimeLeft = pTime;
@@ -630,6 +694,7 @@ let isQuizActive = false;
           isPreviewPhase = false;
           // 預覽結束進入播音時解鎖按鈕
           setOptionButtonsDisabled(false);
+          setPreviewLock(false);
           if (onPreviewEndCallback) onPreviewEndCallback();
         }
       }, 1000);
@@ -641,7 +706,7 @@ let isQuizActive = false;
       isAudioPlayingPhase = false;
       setOptionButtonsDisabled(false);
 
-      timeLeft = TOTAL_TIME;
+      timeLeft = getTotalTime();
       pausedTimeLeft = timeLeft;
       const barElem = document.getElementById("timer-bar");
       
@@ -777,8 +842,7 @@ let isQuizActive = false;
         let moduleTitle = "核心單字";
         if (qMod === "grammar") moduleTitle = "重點文法";
         else if (qMod === "listening") {
-          if (currentListeningStage === "review_quiz") moduleTitle = "聽力考點專練";
-          else moduleTitle = "官方聽力";
+          moduleTitle = (q.part || "").includes("考點") ? "聽力考點專練" : "官方聽力";
         }
 
         saveMistake({
@@ -866,8 +930,7 @@ let isQuizActive = false;
       let moduleTitle = "核心單字";
       if (qMod === "grammar") moduleTitle = "重點文法";
       else if (qMod === "listening") {
-        if (currentListeningStage === "review_quiz") moduleTitle = "聽力考點專練";
-        else moduleTitle = "官方聽力";
+        moduleTitle = (q.part || "").includes("考點") ? "聽力考點專練" : "官方聽力";
       }
 
       saveMistake({
@@ -946,7 +1009,7 @@ let isQuizActive = false;
         silentUtter.volume = 0.01;
         window.speechSynthesis.speak(silentUtter);
       }
-      startCurrentQuiz();
+      waitForVoices(startCurrentQuiz);
     }
 
     function setupStartScreen() {
@@ -971,17 +1034,17 @@ let isQuizActive = false;
         descElem.textContent = "從官方核心字彙庫隨機出題 25 題（含聽音選字與看字選義）。發音結束後展開 6 秒倒數，答對將自動跳題！";
       } else if (currentModule === "grammar") {
         titleElem.textContent = "📖 重點文法測驗 (30大考點不重複抽題)";
-        descElem.textContent = "涵蓋時間介系詞、進行式、存在句與助動詞。具備選項專屬盲點診斷功能，每題限時 6 秒！";
+        descElem.textContent = "涵蓋時間介系詞、進行式、存在句與助動詞。具備選項專屬盲點診斷功能，每題限時 15 秒！";
       } else if (currentModule === "listening") {
         if (currentListeningStage === "review_quiz") {
           titleElem.textContent = "🎯 聽力八大考點專練 (12大考點桶防重複)";
           descElem.textContent = "啟動全盲聽防作弊模式！預覽 3 秒期間按鈕鎖定防誤觸，作答後自動揭曉原英文問句與選項文字。";
         } else if (currentListeningStage === "p1") {
           titleElem.textContent = "🎯 Practice 1 全真模擬測驗 (40題)";
-          descElem.textContent = "啟動全盲聽防作弊模式！圖片已移除文字提示，Part 3/4 題組連播自動精簡，點擊重聽可聽完整故事。";
+          descElem.textContent = "啟動全盲聽防作弊模式！Part 1 附中文畫面描述，Part 3/4 對話依原卷念兩遍，點擊重聽可再聽完整內容。";
         } else if (currentListeningStage === "p2") {
           titleElem.textContent = "🎯 Practice 2 全真模擬測驗 (50題)";
-          descElem.textContent = "啟動全盲聽防作弊模式！圖片已移除文字提示，Part 3/4 題組連播自動精簡，點擊重聽可聽完整故事。";
+          descElem.textContent = "啟動全盲聽防作弊模式！Part 1 附中文畫面描述，Part 3/4 對話依原卷念兩遍，點擊重聽可再聽完整內容。";
         }
       }
     }
@@ -1081,6 +1144,7 @@ let isQuizActive = false;
       currentQuestions = reviewTargets.map(m => {
         const rawQ = JSON.parse(JSON.stringify(m.rawQuestion));
         if (!rawQ.module && m.module) rawQ.module = m.module;
+        if (rawQ.fullAudioText) rawQ.audioText = rawQ.fullAudioText;
         return buildSyncedQuestion(rawQ);
       });
 
@@ -1302,7 +1366,9 @@ let isQuizActive = false;
       }
 
       window.speechSynthesis.cancel();
-      setTimeout(() => {
+      if (speechStartTimer) clearTimeout(speechStartTimer);
+      speechStartTimer = setTimeout(() => {
+        speechStartTimer = null;
         const utter = new SpeechSynthesisUtterance(text);
         window.currentActiveUtterance = utter;
 
@@ -1319,21 +1385,25 @@ let isQuizActive = false;
         cachedVoices = window.speechSynthesis.getVoices();
 
         const preferredVoices = [
-          "Samantha",
-          "Alex",
           "Google US English",
-          "Victoria",
-          "en-US"
+          "Microsoft Aria",
+          "Microsoft Jenny",
+          "Microsoft Zira",
+          "Samantha",
+          "Alex"
         ];
 
+        // 只在英文語音中挑選，絕不使用中文語音念英文
+        const englishVoices = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith('en'));
         let selectedVoice = null;
         for (let pref of preferredVoices) {
-          selectedVoice = cachedVoices.find(v => v.name.includes(pref) || v.lang === pref);
+          selectedVoice = englishVoices.find(v => v.name.includes(pref));
           if (selectedVoice) break;
         }
 
-        if (!selectedVoice) selectedVoice = cachedVoices.find(v => v.lang && v.lang.startsWith('en-US'));
-        if (!selectedVoice) selectedVoice = cachedVoices.find(v => v.lang && v.lang.startsWith('en'));
+        if (!selectedVoice) selectedVoice = englishVoices.find(v => v.lang.toLowerCase().replace('_', '-').startsWith('en-us'));
+        if (!selectedVoice) selectedVoice = englishVoices[0];
+        if (!selectedVoice && cachedVoices.length > 0) warnNoEnglishVoice();
         
         if (selectedVoice) {
           utter.voice = selectedVoice;
@@ -1378,6 +1448,7 @@ let isQuizActive = false;
       stopQuestionTimer();
       cancelAutoNextTimer();
       isAudioPlayingPhase = true;
+      isUserReplayPhase = true;
 
       const badgeElem = document.getElementById("timer-badge");
       if (badgeElem) {
@@ -1388,6 +1459,7 @@ let isQuizActive = false;
 
       playCurrentAudio(() => {
         isAudioPlayingPhase = false;
+        isUserReplayPhase = false;
         if (!isPaused && isQuizActive && !isAnswering) {
           updateAudioReplayButton();
           resumeQuestionTimer();
@@ -1451,6 +1523,11 @@ let isQuizActive = false;
       isAnswering = false;
       isPreviewPhase = false;
       isAudioPlayingPhase = false;
+      isUserReplayPhase = false;
+      setPreviewLock(false);
+      // 每題開始先把倒數重設為本題總秒數，避免暫停／恢復時沿用上一題剩下的秒數
+      timeLeft = getTotalTime();
+      pausedTimeLeft = timeLeft;
 
       if ('speechSynthesis' in window && window.speechSynthesis.paused) {
         window.speechSynthesis.resume();
@@ -1493,7 +1570,14 @@ let isQuizActive = false;
       if (q.svgData) {
         imgContainer.innerHTML = q.svgData;
         imgContainer.style.display = "block";
-        sceneBox.style.display = "none";
+        // Part 1 看圖題：圖片較抽象，顯示中文畫面描述，但移除括號內的英文答案與提示
+        if (q.sceneHint && (q.part || "").includes("Part 1")) {
+          const cleanHint = q.sceneHint.replace(/（[^（）]*）/g, "").replace(/\([^()]*\)/g, "");
+          sceneBox.textContent = `🖼 畫面描述：${cleanHint}`;
+          sceneBox.style.display = "block";
+        } else {
+          sceneBox.style.display = "none";
+        }
       } else {
         imgContainer.innerHTML = "";
         imgContainer.style.display = "none";

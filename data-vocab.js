@@ -52,9 +52,9 @@ window.bLevelVocabMasterPool = [
   { word: "sausages", meaning: "香腸", category: "food", kk: "[ˋsɔsɪdʒɪz]", tip: "sausages (香腸) KK: [ˋsɔsɪdʒɪz]" },
   { word: "sandwiches", meaning: "三明治", category: "food", kk: "[ˋsændwɪtʃɪz]", tip: "sandwiches (三明治) KK: [ˋsændwɪtʃɪz]" },
   { word: "cookies", meaning: "餅乾", category: "food", kk: "[ˋkʊkɪz]", tip: "cookies (餅乾) KK: [ˋkʊkɪz]" },
-  { word: "noodles", meaning: "麵條", category: "food", kk: "[ˋnud!z]", tip: "noodles (麵條) KK: [ˋnud!z]" },
+  { word: "noodles", meaning: "麵條", category: "food", kk: "[ˋnudḷz]", tip: "noodles (麵條) KK: [ˋnudḷz]" },
   { word: "hamburgers", meaning: "漢堡", category: "food", kk: "[ˋhæmbɚgɚz]", tip: "hamburgers (漢堡) KK: [ˋhæmbɚgɚz]" },
-  { word: "vegetables", meaning: "蔬菜", category: "food", kk: "[ˋvɛdʒətəb!z]", tip: "vegetables (蔬菜) KK: [ˋvɛdʒətəb!z]" },
+  { word: "vegetables", meaning: "蔬菜", category: "food", kk: "[ˋvɛdʒətəbḷz]", tip: "vegetables (蔬菜) KK: [ˋvɛdʒətəbḷz]" },
   { word: "strawberries", meaning: "草莓", category: "food", kk: "[ˋstrɔ͵bɛrɪz]", tip: "strawberries (草莓) KK: [ˋstrɔ͵bɛrɪz]" },
   { word: "sugar", meaning: "糖", category: "food", kk: "[ˋʃʊgɚ]", tip: "sugar (糖) KK: [ˋʃʊgɚ]" },
   { word: "corn", meaning: "玉米", category: "food", kk: "[kɔrn]", tip: "corn (玉米) KK: [kɔrn]" },
@@ -64,7 +64,7 @@ window.bLevelVocabMasterPool = [
   { word: "oil", meaning: "食用油", category: "food", kk: "[ɔɪl]", tip: "oil (食用油) KK: [ɔɪl]" },
 
   // 動作動詞類 (action)
-  { word: "tremble", meaning: "發抖 / 顫抖", category: "action", kk: "[ˋtrɛmb!]", tip: "tremble (顫抖) KK: [ˋtrɛmb!]" },
+  { word: "tremble", meaning: "發抖 / 顫抖", category: "action", kk: "[ˋtrɛmbḷ]", tip: "tremble (顫抖) KK: [ˋtrɛmbḷ]" },
   { word: "yawn", meaning: "打哈欠", category: "action", kk: "[jɔn]", tip: "yawn (打哈欠) KK: [jɔn]" },
   { word: "stretch", meaning: "伸展 / 伸懶腰", category: "action", kk: "[strɛtʃ]", tip: "stretch (伸展) KK: [strɛtʃ]" },
   { word: "shut", meaning: "閉上 / 關閉", category: "action", kk: "[ʃʌt]", tip: "shut (閉上) KK: [ʃʌt]" },
@@ -77,18 +77,18 @@ window.bLevelVocabMasterPool = [
   { word: "invite", meaning: "邀請", category: "action", kk: "[ɪnˋvaɪt]", tip: "invite (邀請) KK: [ɪnˋvaɪt]" },
   { word: "touch", meaning: "碰觸", category: "action", kk: "[tʌtʃ]", tip: "touch (碰觸) KK: [tʌtʃ]" },
 
-  // 運動休閒類 (sports) - 補足至 10 字
+  // 運動類 (sports) 與 樂器嗜好類 (hobby)
   { word: "badminton", meaning: "羽毛球", category: "sports", kk: "[ˋbædmɪntən]", tip: "badminton (羽毛球) KK: [ˋbædmɪntən]" },
   { word: "bowling", meaning: "保齡球", category: "sports", kk: "[ˋbolɪŋ]", tip: "bowling (保齡球) KK: [ˋbolɪŋ]" },
   { word: "basketball", meaning: "籃球", category: "sports", kk: "[ˋbæskɪt͵bɔl]", tip: "basketball (籃球) KK: [ˋbæskɪt͵bɔl]" },
   { word: "baseball", meaning: "棒球", category: "sports", kk: "[ˋbes͵bɔl]", tip: "baseball (棒球) KK: [ˋbes͵bɔl]" },
   { word: "golf", meaning: "高爾夫球", category: "sports", kk: "[gɑlf]", tip: "golf (高爾夫) KK: [gɑlf]" },
-  { word: "guitar", meaning: "吉他", category: "sports", kk: "[gɪˋtɑr]", tip: "guitar (吉他) KK: [gɪˋtɑr]" },
-  { word: "piano", meaning: "鋼琴", category: "sports", kk: "[pɪˋæno]", tip: "piano (鋼琴) KK: [pɪˋæno]" },
-  { word: "violin", meaning: "小提琴", category: "sports", kk: "[͵vaɪəˋlɪn]", tip: "violin (小提琴) KK: [͵vaɪəˋlɪn]" },
-  { word: "bicycle", meaning: "腳踏車", category: "sports", kk: "[ˋbaɪsɪk!]", tip: "bicycle (腳踏車) KK: [ˋbaɪsɪk!]" },
-  { word: "kung fu", meaning: "功夫", category: "sports", kk: "[ˋkʊŋ ˋfu]", tip: "kung fu (功夫) KK: [ˋkʊŋ ˋfu]" },
-  { word: "video game", meaning: "電玩遊戲", category: "sports", kk: "[ˋvɪdɪo gem]", tip: "video game (電玩) KK: [ˋvɪdɪo gem]" },
+  { word: "guitar", meaning: "吉他", category: "hobby", kk: "[gɪˋtɑr]", tip: "guitar (吉他) KK: [gɪˋtɑr]" },
+  { word: "piano", meaning: "鋼琴", category: "hobby", kk: "[pɪˋæno]", tip: "piano (鋼琴) KK: [pɪˋæno]" },
+  { word: "violin", meaning: "小提琴", category: "hobby", kk: "[͵vaɪəˋlɪn]", tip: "violin (小提琴) KK: [͵vaɪəˋlɪn]" },
+  { word: "bicycle", meaning: "腳踏車", category: "hobby", kk: "[ˋbaɪsɪkḷ]", tip: "bicycle (腳踏車) KK: [ˋbaɪsɪkḷ]" },
+  { word: "kung fu", meaning: "功夫", category: "hobby", kk: "[ˋkʊŋ ˋfu]", tip: "kung fu (功夫) KK: [ˋkʊŋ ˋfu]" },
+  { word: "video game", meaning: "電玩遊戲", category: "hobby", kk: "[ˋvɪdɪo gem]", tip: "video game (電玩) KK: [ˋvɪdɪo gem]" },
 
   // 建築地點類 (places)
   { word: "kitchen", meaning: "廚房", category: "places", kk: "[ˋkɪtʃɪn]", tip: "kitchen (廚房) KK: [ˋkɪtʃɪn]" },
@@ -97,7 +97,7 @@ window.bLevelVocabMasterPool = [
   { word: "living room", meaning: "客廳", category: "places", kk: "[ˋlɪvɪŋ ͵rum]", tip: "living room (客廳) KK: [ˋlɪvɪŋ ͵rum]" },
   { word: "dining room", meaning: "飯廳", category: "places", kk: "[ˋdaɪnɪŋ ͵rum]", tip: "dining room (飯廳) KK: [ˋdaɪnɪŋ ͵rum]" },
   { word: "supermarket", meaning: "超級市場", category: "places", kk: "[ˋsupɚ͵mɑrkɪt]", tip: "supermarket (超市) KK: [ˋsupɚ͵mɑrkɪt]" },
-  { word: "hospital", meaning: "醫院", category: "places", kk: "[ˋhɑspɪt!]", tip: "hospital (醫院) KK: [ˋhɑspɪt!]" },
+  { word: "hospital", meaning: "醫院", category: "places", kk: "[ˋhɑspɪtḷ]", tip: "hospital (醫院) KK: [ˋhɑspɪtḷ]" },
   { word: "restaurant", meaning: "餐廳", category: "places", kk: "[ˋrɛstərənt]", tip: "restaurant (餐廳) KK: [ˋrɛstərənt]" },
   { word: "post office", meaning: "郵局", category: "places", kk: "[post ˋɔfɪs]", tip: "post office (郵局) KK: [post ˋɔfɪs]" },
   { word: "library", meaning: "圖書館", category: "places", kk: "[ˋlaɪbrɛrɪ]", tip: "library (圖書館) KK: [ˋlaɪbrɛrɪ]" },
@@ -105,11 +105,11 @@ window.bLevelVocabMasterPool = [
   // 學校課業類 (school)
   { word: "classmate", meaning: "同學", category: "school", kk: "[ˋklæs͵met]", tip: "classmate (同學) KK: [ˋklæs͵met]" },
   { word: "homework", meaning: "家庭作業", category: "school", kk: "[ˋhom͵wɝk]", tip: "homework (家庭作業) KK: [ˋhom͵wɝk]" },
-  { word: "pencil", meaning: "鉛筆", category: "school", kk: "[ˋpɛns!]", tip: "pencil (鉛筆) KK: [ˋpɛns!]" },
+  { word: "pencil", meaning: "鉛筆", category: "school", kk: "[ˋpɛnsḷ]", tip: "pencil (鉛筆) KK: [ˋpɛnsḷ]" },
   { word: "eraser", meaning: "橡皮擦", category: "school", kk: "[ɪˋresɚ]", tip: "eraser (橡皮擦) KK: [ɪˋresɚ]" },
   { word: "ruler", meaning: "尺", category: "school", kk: "[ˋrulɚ]", tip: "ruler (尺) KK: [ˋrulɚ]" },
   { word: "marker", meaning: "彩色筆", category: "school", kk: "[ˋmɑrkɚ]", tip: "marker (彩色筆) KK: [ˋmɑrkɚ]" },
-  { word: "pencil case", meaning: "鉛筆盒", category: "school", kk: "[ˋpɛns! kes]", tip: "pencil case (鉛筆盒) KK: [ˋpɛns! kes]" },
+  { word: "pencil case", meaning: "鉛筆盒", category: "school", kk: "[ˋpɛnsḷ kes]", tip: "pencil case (鉛筆盒) KK: [ˋpɛnsḷ kes]" },
 
   // 人物與親屬類 (people) - 補足至 8 字 (保證同類干擾)
   { word: "parents", meaning: "父母親", category: "people", kk: "[ˋpɛrənts]", tip: "parents (父母親) KK: [ˋpɛrənts]" },
@@ -125,7 +125,7 @@ window.bLevelVocabMasterPool = [
   { word: "scary", meaning: "恐怖的", category: "adjectives", kk: "[ˋskɛrɪ]", tip: "scary (恐怖的) KK: [ˋskɛrɪ]" },
   { word: "thin", meaning: "瘦的 / 薄的", category: "adjectives", kk: "[θɪn]", tip: "thin (瘦的) KK: [θɪn]" },
   { word: "talented", meaning: "有天賦的", category: "adjectives", kk: "[ˋtæləntɪd]", tip: "talented (有天賦的) KK: [ˋtæləntɪd]" },
-  { word: "difficult", meaning: "困難的", category: "adjectives", kk: "[ˋdɪfək!t]", tip: "difficult (困難的) KK: [ˋdɪfək!t]" },
+  { word: "difficult", meaning: "困難的", category: "adjectives", kk: "[ˋdɪfəkḷt]", tip: "difficult (困難的) KK: [ˋdɪfəkḷt]" },
   { word: "friendly", meaning: "友善的", category: "adjectives", kk: "[ˋfrɛndlɪ]", tip: "friendly (友善的) KK: [ˋfrɛndlɪ]" },
   { word: "polite", meaning: "有禮貌的", category: "adjectives", kk: "[pəˋlaɪt]", tip: "polite (有禮貌的) KK: [pəˋlaɪt]" },
   { word: "quiet", meaning: "安靜的", category: "adjectives", kk: "[ˋkwaɪət]", tip: "quiet (安靜的) KK: [ˋkwaɪət]" },
@@ -140,7 +140,7 @@ window.bLevelVocabMasterPool = [
   { word: "usually", meaning: "通常 (80%)", category: "time", kk: "[ˋjuʒʊəlɪ]", tip: "usually (通常) KK: [ˋjuʒʊəlɪ]" },
   { word: "rarely", meaning: "很少 (10%)", category: "time", kk: "[ˋrɛrlɪ]", tip: "rarely (很少) KK: [ˋrɛrlɪ]" },
   { word: "never", meaning: "從未 (0%)", category: "time", kk: "[ˋnɛvɚ]", tip: "never (從未) KK: [ˋnɛvɚ]" },
-  { word: "between", meaning: "在…兩者之間", category: "time", kk: "[bɪˋtwin]", tip: "between (兩者之間) KK: [bɪˋtwin]" }
+  { word: "between", meaning: "在…兩者之間", category: "position", kk: "[bɪˋtwin]", tip: "between (兩者之間) KK: [bɪˋtwin]" }
 ];
 
 // 單字動態生成引擎 (真隨機題型 + 100% 同類別干擾項保護)

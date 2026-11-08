@@ -435,7 +435,13 @@ button.opt-btn {
   cursor: pointer;
   line-height: 1.4;
 }
-button.opt-btn:disabled { opacity: 0.95; }
+button.opt-btn:disabled { opacity: 0.95; cursor: default; }
+/* 審題預覽 3 秒期間：選項變淡並顯示禁止游標，讓孩子知道還不能作答 */
+.options-container.preview-locked button.opt-btn {
+  opacity: 0.45;
+  background: #f1f5f9;
+  cursor: not-allowed;
+}
 button.correct { background: #dcfce7 !important; border-color: #22c55e !important; color: #15803d !important; font-weight: bold; }
 button.wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
 
