@@ -1,9 +1,3 @@
-<!--
-===================================================================
-格蘭英語 B 級全方位學習測驗 App - 更新歷史記錄 (Changelog)
-版本號：v4.8.0 (精簡官方聽力模組：保留考點精華卡片與 Practice 1 50 題)
-===================================================================
--->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -37,6 +31,7 @@
       <button class="main-tab-btn active" onclick="selectMainModuleSafe('vocab')">📝 核心單字測驗</button>
       <button class="main-tab-btn" onclick="selectMainModuleSafe('grammar')">📖 重點文法測驗</button>
       <button class="main-tab-btn" onclick="selectMainModuleSafe('listening')">🎧 官方聽力練習</button>
+      <button class="main-tab-btn" onclick="selectMainModuleSafe('reading')">📰 官方閱讀測驗</button>
       <button class="main-tab-btn" onclick="selectMainModuleSafe('analysis')">📊 錯題弱點分析</button>
     </div>
 
@@ -47,6 +42,13 @@
     <div class="sub-nav" id="listening-subnav" style="display: none;">
       <button class="sub-btn active" onclick="switchListeningStageSafe('guide')">💡 考點精華卡片 (純複習)</button>
       <button class="sub-btn" onclick="switchListeningStageSafe('p1')">Practice 1 模擬測驗 (50題)</button>
+    </div>
+
+    <div class="sub-nav" id="reading-subnav" style="display: none;">
+      <button class="sub-btn active" onclick="switchReadingStageSafe('all')">📘 閱讀全真模擬 (50題)</button>
+      <button class="sub-btn" onclick="switchReadingStageSafe('part1')">Part 1 句子填空 (15題)</button>
+      <button class="sub-btn" onclick="switchReadingStageSafe('part2')">Part 2 短文填空 (20題)</button>
+      <button class="sub-btn" onclick="switchReadingStageSafe('part3')">Part 3 閱讀理解 (15題)</button>
     </div>
 
     <div class="start-screen" id="start-screen">
@@ -229,6 +231,10 @@
           <div class="stat-number" id="stat-listening">0</div>
           <div class="stat-label">聽力弱點</div>
         </div>
+        <div class="stat-card">
+          <div class="stat-number" id="stat-reading">0</div>
+          <div class="stat-label">閱讀弱點</div>
+        </div>
       </div>
 
       <div class="filter-tags-group">
@@ -236,6 +242,7 @@
         <button class="tag-filter-btn" onclick="setMistakeFilter('vocab', this)">核心單字</button>
         <button class="tag-filter-btn" onclick="setMistakeFilter('grammar', this)">重點文法</button>
         <button class="tag-filter-btn" onclick="setMistakeFilter('listening', this)">官方聽力</button>
+        <button class="tag-filter-btn" onclick="setMistakeFilter('reading', this)">官方閱讀</button>
         <button class="tag-filter-btn" onclick="setMistakeFilter('timeout', this)">⏰ 超時未答</button>
       </div>
 
@@ -264,9 +271,9 @@
 
       <div class="question-box">
         <span class="listen-hint" id="listen-hint">🎧 聽力播放中，請注意聆聽：</span>
-        <div class="prompt-text" id="display-prompt">載入中...</div>
-        
+        <div class="reading-passage-box" id="reading-passage-box"></div>
         <div class="question-image-container" id="question-image-container"></div>
+        <div class="prompt-text" id="display-prompt">載入中...</div>
         <div class="scene-hint-box" id="scene-hint-box"></div>
 
         <div class="audio-controls" id="audio-ctrl-group">
@@ -302,11 +309,12 @@
     </div>
   </div>
 
-  <!-- 依序載入 4 個題庫模組 -->
+  <!-- 依序載入 5 個題庫模組 -->
   <script src="svg-assets.js"></script>
   <script src="data-vocab.js"></script>
   <script src="data-grammar.js"></script>
   <script src="data-listening.js"></script>
+  <script src="data-reading.js"></script>
 
   <!-- 最後載入主程式邏輯 -->
   <script src="app.js"></script>

@@ -51,6 +51,16 @@ function switchListeningStageSafe(stage) {
   switchListeningStage(stage);
 }
 
+function switchReadingStageSafe(stage) {
+  if (!confirmLeaveCurrentQuiz()) return;
+  isQuizActive = false;
+  isAnswering = false;
+  isPaused = false;
+  isAudioPlayingPhase = false;
+  document.getElementById("pause-overlay").style.display = "none";
+  switchReadingStage(stage);
+}
+
 function isBlindListeningQuestion(q) {
   const qMod = getEffectiveModule(q);
   if (qMod !== "listening") return false;
@@ -73,6 +83,7 @@ function getEffectiveModule(q) {
   if (currentModule !== "analysis") return currentModule;
   if (q && q.kkList && q.kkList.length > 0) return "vocab";
   if (q && q.audioText) return "listening";
+  if (q && (q.passage || (q.part && q.part.includes("Reading")))) return "reading";
   return "grammar";
 }
 
@@ -331,7 +342,8 @@ function sendSessionSummaryToGoogleForm(moduleName, score, totalCount, correctCo
 
 let currentModule = "vocab";
 let currentVocabStage = "b_level";
-let currentListeningStage = "guide"; 
+let currentListeningStage = "guide";
+let currentReadingStage = "all";
 let audioTimer = null;
 let autoNextTimer = null;
 
@@ -356,10 +368,15 @@ let previewTimer = null;
 let timeLeft = 6;
 const TOTAL_TIME = 6;
 const GRAMMAR_TIME = 15;
+const READING_TIME = 30;
 
 function getTotalTime() {
   const q = currentQuestions[currentIdx];
-  return (q && getEffectiveModule(q) === "grammar") ? GRAMMAR_TIME : TOTAL_TIME;
+  if (!q) return TOTAL_TIME;
+  const eff = getEffectiveModule(q);
+  if (eff === "reading") return READING_TIME;
+  if (eff === "grammar") return GRAMMAR_TIME;
+  return TOTAL_TIME;
 }
 const PREVIEW_TIME = 3;
 
@@ -749,6 +766,10 @@ function revealBlindListeningPrompt(q) {
   }
 }
 
+function formatReadingPassageHtml(text) {
+  return text.replace(/(__\d+\.__)/g, '<span class="reading-blank-highlight">$1</span>');
+}
+
 function checkAnswer(selectedIdx, targetBtn, correctIdx) {
   if (isPaused || isAnswering || isPreviewPhase) return;
   isAnswering = true;
@@ -822,6 +843,7 @@ function checkAnswer(selectedIdx, targetBtn, correctIdx) {
     let moduleTitle = "核心單字";
     if (qMod === "grammar") moduleTitle = "重點文法";
     else if (qMod === "listening") moduleTitle = "官方聽力";
+    else if (qMod === "reading") moduleTitle = "官方閱讀";
 
     saveMistake({
       qId: q.qId,
@@ -844,7 +866,7 @@ function checkAnswer(selectedIdx, targetBtn, correctIdx) {
   const tipBox = document.getElementById("tip-box");
   if (tipBox) {
     if (selectedIdx !== correctIdx && specificFeedback) {
-      tipBox.innerHTML = `<div style="background: #fee2e2; border-left: 4px solid #ef4444; padding: 6px 10px; border-radius: 4px; margin-bottom: 6px; color: #991b1b; font-weight: 600;">⚠️ 選擇盲點診斷：${specificFeedback}</div><div>${q.tip || ""}</div>`;
+      tipBox.innerHTML = `<div style="background: #fee2e2; border-left: 4px solid #ef4444; padding: 6px 10px; border-radius: 4px; margin-bottom: 6px; color: #991b1b; font-weight: 600;">❌ 錯誤原因說明：${specificFeedback}</div><div>${q.tip || ""}</div>`;
       tipBox.style.display = "block";
     } else if (q.tip) {
       tipBox.innerHTML = q.tip;
@@ -908,6 +930,7 @@ function handleTimeOut() {
   let moduleTitle = "核心單字";
   if (qMod === "grammar") moduleTitle = "重點文法";
   else if (qMod === "listening") moduleTitle = "官方聽力";
+  else if (qMod === "reading") moduleTitle = "官方閱讀";
 
   saveMistake({
     qId: q.qId,
@@ -1013,9 +1036,19 @@ function setupStartScreen() {
     descElem.textContent = "涵蓋時間介系詞、進行式、存在句與助動詞。具備選項專屬盲點診斷功能，每題限時 15 秒！";
   } else if (currentModule === "listening") {
     if (currentListeningStage === "p1") {
-      titleElem.textContent = "🎯 Practice 1 全真模擬測驗 (50題)";
-      descElem.textContent = "Part 1 附中文畫面描述，Part 3/4 對話依原卷念兩遍，點擊重聽可再聽完整內容。";
+      titleElem.textContent = "🎯 Practice 1 聽力全真模擬測驗 (50題)";
+      descElem.textContent = "選項順序與原卷不同，Part 1 附中文畫面描述，Part 3/4 對話依原卷念兩遍，點擊重聽可再聽完整內容。";
     }
+  } else if (currentModule === "reading") {
+    const stageLabels = {
+      all: ["📘 閱讀全真模擬測驗 (Q51~100 共 50題)", "選項順序已打亂與原卷不同！答錯時會立即顯示錯誤原因說明，每題限時 30 秒！"],
+      part1: ["📘 Reading Part 1：句子填空 (15題)", "測試基本時態、介系詞、代名詞與疑問詞，每題限時 30 秒！"],
+      part2: ["📘 Reading Part 2：短文克漏字填空 (20題)", "閱讀 4 篇生活短文並選出最適合的空格字詞，每題限時 30 秒！"],
+      part3: ["📘 Reading Part 3：圖表與文章閱讀理解 (15題)", "包含家庭生活短文、電影海報、臥室擺設圖與浴室告示判讀，每題限時 30 秒！"]
+    };
+    const info = stageLabels[currentReadingStage] || stageLabels.all;
+    titleElem.textContent = info[0];
+    descElem.textContent = info[1];
   }
 }
 
@@ -1049,11 +1082,14 @@ function renderAnalysisScreen() {
   document.getElementById("stat-vocab").textContent = list.filter(m => m.module === "vocab").length;
   document.getElementById("stat-grammar").textContent = list.filter(m => m.module === "grammar").length;
   document.getElementById("stat-listening").textContent = list.filter(m => m.module === "listening").length;
+  const readingStat = document.getElementById("stat-reading");
+  if (readingStat) readingStat.textContent = list.filter(m => m.module === "reading").length;
 
   let filtered = list;
   if (currentMistakeFilter === "vocab") filtered = list.filter(m => m.module === "vocab");
   else if (currentMistakeFilter === "grammar") filtered = list.filter(m => m.module === "grammar");
   else if (currentMistakeFilter === "listening") filtered = list.filter(m => m.module === "listening");
+  else if (currentMistakeFilter === "reading") filtered = list.filter(m => m.module === "reading");
   else if (currentMistakeFilter === "timeout") filtered = list.filter(m => m.selectedWord && m.selectedWord.includes("時間到"));
 
   const container = document.getElementById("mistake-list-container");
@@ -1132,11 +1168,13 @@ function handleResultRestart() {
   }
 }
 
+// 強制洗牌且保證選項順序與正解位置皆與原始不同（Derangement 錯排）
 function buildSyncedQuestion(q) {
   if (!q.options || q.options.length === 0) return Object.assign({}, q);
 
   const letters = ["A", "B", "C", "D"];
   const combined = q.options.map((opt, idx) => ({
+    origIdx: idx,
     opt: opt,
     word: (q.wordsList && q.wordsList[idx]) ? q.wordsList[idx] : "",
     meaning: (q.meanings && q.meanings[idx]) ? q.meanings[idx] : (q.meaning || ""),
@@ -1144,7 +1182,20 @@ function buildSyncedQuestion(q) {
     isCorrect: idx === q.ans
   }));
 
-  const shuffled = shuffleArray(combined);
+  let shuffled = shuffleArray(combined);
+  if (combined.length > 1) {
+    let attempts = 0;
+    while (attempts < 30) {
+      const anySamePos = shuffled.some((item, newIdx) => item.origIdx === newIdx);
+      if (!anySamePos) break;
+      shuffled = shuffleArray(combined);
+      attempts++;
+    }
+    if (shuffled.some((item, newIdx) => item.origIdx === newIdx)) {
+      shuffled = combined.slice(1).concat(combined[0]);
+    }
+  }
+
   const newOptions = shuffled.map(c => c.opt);
   const newWordsList = shuffled.map(c => c.word);
   const newMeanings = shuffled.map(c => c.meaning);
@@ -1213,6 +1264,14 @@ function startCurrentQuiz() {
       source = (typeof buildDynamicMockP1 === 'function') ? buildDynamicMockP1() : ((typeof rawMockP1 !== 'undefined') ? rawMockP1 : []);
       shouldShuffleQuestions = false;
     }
+  } else if (currentModule === "reading") {
+    if (typeof buildDynamicReadingTest === 'function') {
+      source = buildDynamicReadingTest(currentReadingStage);
+      shouldShuffleQuestions = false;
+    } else if (typeof rawReadingTest !== 'undefined') {
+      source = rawReadingTest;
+      shouldShuffleQuestions = false;
+    }
   }
 
   if (!source || source.length === 0) {
@@ -1244,6 +1303,7 @@ function selectMainModule(mod) {
 
   const vocabNav = document.getElementById("vocab-subnav");
   const listenNav = document.getElementById("listening-subnav");
+  const readingNav = document.getElementById("reading-subnav");
   const audioControls = document.getElementById("audio-ctrl-group");
   const listenHint = document.getElementById("listen-hint");
 
@@ -1257,6 +1317,7 @@ function selectMainModule(mod) {
     tabBtns[0].classList.add("active");
     vocabNav.style.display = "flex";
     listenNav.style.display = "none";
+    if (readingNav) readingNav.style.display = "none";
     audioControls.style.display = "flex";
     listenHint.textContent = "🔊 進入題目自動發音，也可手動點擊：";
     setupStartScreen();
@@ -1264,6 +1325,7 @@ function selectMainModule(mod) {
     tabBtns[1].classList.add("active");
     vocabNav.style.display = "none";
     listenNav.style.display = "none";
+    if (readingNav) readingNav.style.display = "none";
     audioControls.style.display = "none";
     listenHint.textContent = "✏️ 請閱讀題目，選出最適當的答案：";
     setupStartScreen();
@@ -1271,13 +1333,23 @@ function selectMainModule(mod) {
     tabBtns[2].classList.add("active");
     vocabNav.style.display = "none";
     listenNav.style.display = "flex";
+    if (readingNav) readingNav.style.display = "none";
     audioControls.style.display = "flex";
     listenHint.textContent = "🎧 聽力播放中，請注意聆聽：";
     switchListeningStage('guide');
-  } else if (mod === "analysis") {
+  } else if (mod === "reading") {
     tabBtns[3].classList.add("active");
     vocabNav.style.display = "none";
     listenNav.style.display = "none";
+    if (readingNav) readingNav.style.display = "flex";
+    audioControls.style.display = "none";
+    listenHint.textContent = "📰 請仔細閱讀文章或圖表，選出最適當的答案：";
+    switchReadingStage('all');
+  } else if (mod === "analysis") {
+    tabBtns[4].classList.add("active");
+    vocabNav.style.display = "none";
+    listenNav.style.display = "none";
+    if (readingNav) readingNav.style.display = "none";
     renderAnalysisScreen();
   }
 }
@@ -1305,6 +1377,19 @@ function switchListeningStage(stage) {
     if (subBtns[1]) subBtns[1].classList.add("active");
     setupStartScreen();
   }
+}
+
+function switchReadingStage(stage) {
+  stopAllAudio();
+  cancelAutoNextTimer();
+  stopQuestionTimer();
+  currentReadingStage = stage;
+  const subBtns = document.querySelectorAll("#reading-subnav .sub-btn");
+  subBtns.forEach(b => b.classList.remove("active"));
+  const stageOrder = ['all', 'part1', 'part2', 'part3'];
+  const idx = stageOrder.indexOf(stage);
+  if (idx >= 0 && subBtns[idx]) subBtns[idx].classList.add("active");
+  setupStartScreen();
 }
 
 function playSpeech(text, callback) {
@@ -1498,6 +1583,9 @@ function loadQuestion() {
   if (qMod === "grammar") {
     audioControls.style.display = "none";
     listenHint.textContent = "✏️ 請閱讀題目，選出最適當的答案：";
+  } else if (qMod === "reading") {
+    audioControls.style.display = "none";
+    listenHint.textContent = `📰 ${q.part || "閱讀測驗"}：請仔細閱讀短文或圖片後作答：`;
   } else if (qMod === "vocab") {
     audioControls.style.display = "flex";
     listenHint.textContent = "🔊 進入題目自動發音，也可手動點擊：";
@@ -1512,6 +1600,17 @@ function loadQuestion() {
   document.getElementById("feedback").textContent = "";
   document.getElementById("tip-box").style.display = "none";
   document.getElementById("next-btn").style.display = "none";
+
+  const passageBox = document.getElementById("reading-passage-box");
+  if (passageBox) {
+    if (q.passage) {
+      passageBox.innerHTML = formatReadingPassageHtml(q.passage);
+      passageBox.style.display = "block";
+    } else {
+      passageBox.innerHTML = "";
+      passageBox.style.display = "none";
+    }
+  }
 
   const imgContainer = document.getElementById("question-image-container");
   const sceneBox = document.getElementById("scene-hint-box");
@@ -1642,6 +1741,7 @@ function nextQuestion() {
     let moduleName = "核心單字 (B級綜合測驗)";
     if (currentModule === "grammar") moduleName = "重點文法測驗";
     if (currentModule === "listening") moduleName = `官方聽力 (${currentListeningStage})`;
+    if (currentModule === "reading") moduleName = `官方閱讀測驗 (${currentReadingStage})`;
     if (isMistakeMode) moduleName = "錯題專項重測";
 
     sendSessionSummaryToGoogleForm(moduleName, finalScore, currentQuestions.length, correctCount);
