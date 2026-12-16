@@ -18,7 +18,6 @@ function confirmLeaveCurrentQuiz() {
 
 function selectMainModuleSafe(mod) {
   if (isQuizActive && !confirmLeaveCurrentQuiz()) return;
-
   isQuizActive = false;
   isAnswering = false;
   isPaused = false;
@@ -27,7 +26,6 @@ function selectMainModuleSafe(mod) {
   stopAllAudio();
   cancelAutoNextTimer();
   stopQuestionTimer();
-
   selectMainModule(mod);
 }
 
@@ -72,9 +70,7 @@ function getMaskedBlindPrompt(q) {
   if (!isBlindListeningQuestion(q)) return q.prompt;
   const m = q.prompt.match(/^(Question\s*\d+)/i);
   const prefix = m ? m[1] : "🎧 聽力題";
-  if (q.svgData) {
-    return `${prefix}：請觀察下方圖片，並從選項中選出最符合的描述`;
-  }
+  if (q.svgData) return `${prefix}：請觀察下方圖片，並從選項中選出最符合的描述`;
   return `${prefix}：請仔細聆聽問題，並從下方選出最適當的回應`;
 }
 
@@ -89,12 +85,8 @@ function getEffectiveModule(q) {
 
 let audioCtx = null;
 function getAudioContext() {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  }
-  if (audioCtx.state === 'suspended') {
-    audioCtx.resume();
-  }
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
   return audioCtx;
 }
 
@@ -103,7 +95,6 @@ function playSfxCorrect(combo = 0) {
     const ctx = getAudioContext();
     const now = ctx.currentTime;
     const pitchMult = 1 + Math.min(combo * 0.05, 0.4);
-
     const osc1 = ctx.createOscillator();
     const gain1 = ctx.createGain();
     osc1.type = 'sine';
@@ -132,17 +123,14 @@ function playSfxWrong() {
   try {
     const ctx = getAudioContext();
     const now = ctx.currentTime;
-
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(280, now);
     osc.frequency.setValueAtTime(200, now + 0.12);
-
     gain.gain.setValueAtTime(0.35, now);
     gain.gain.setValueAtTime(0.35, now + 0.12);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
@@ -177,10 +165,7 @@ const BADGES_KEY = "gram_b_badges_data";
 function updateStreakOnQuizComplete() {
   const today = new Date().toLocaleDateString('sv-SE');
   let data = { lastDate: "", streak: 0 };
-  try {
-    data = JSON.parse(localStorage.getItem(STREAK_KEY)) || data;
-  } catch (e) {}
-
+  try { data = JSON.parse(localStorage.getItem(STREAK_KEY)) || data; } catch (e) {}
   if (data.lastDate !== today) {
     if (!data.lastDate) {
       data.streak = 1;
@@ -188,11 +173,7 @@ function updateStreakOnQuizComplete() {
       const last = new Date(data.lastDate);
       const current = new Date(today);
       const diffDays = Math.round((current - last) / (1000 * 60 * 60 * 24));
-      if (diffDays === 1) {
-        data.streak += 1;
-      } else if (diffDays > 1) {
-        data.streak = 1;
-      }
+      data.streak = (diffDays === 1) ? data.streak + 1 : 1;
     }
     data.lastDate = today;
     localStorage.setItem(STREAK_KEY, JSON.stringify(data));
@@ -202,9 +183,7 @@ function updateStreakOnQuizComplete() {
 
 function unlockBadge(badgeId) {
   let badges = [];
-  try {
-    badges = JSON.parse(localStorage.getItem(BADGES_KEY)) || [];
-  } catch (e) {}
+  try { badges = JSON.parse(localStorage.getItem(BADGES_KEY)) || []; } catch (e) {}
   if (badges.includes(badgeId)) return;
   badges.push(badgeId);
   localStorage.setItem(BADGES_KEY, JSON.stringify(badges));
@@ -218,9 +197,7 @@ function renderGamifyStatus() {
     streakData = JSON.parse(localStorage.getItem(STREAK_KEY)) || streakData;
     badges = JSON.parse(localStorage.getItem(BADGES_KEY)) || [];
   } catch (e) {}
-
   document.getElementById("streak-days").textContent = streakData.streak || 1;
-
   if (badges.includes("first")) document.getElementById("badge-first").classList.add("unlocked");
   if (badges.includes("streak") || (streakData.streak >= 3)) {
     document.getElementById("badge-streak").classList.add("unlocked");
@@ -234,9 +211,7 @@ const SCORE_HISTORY_KEY = "gram_b_score_history";
 
 function recordScoreHistory(score) {
   let history = [];
-  try {
-    history = JSON.parse(localStorage.getItem(SCORE_HISTORY_KEY)) || [];
-  } catch (e) {}
+  try { history = JSON.parse(localStorage.getItem(SCORE_HISTORY_KEY)) || []; } catch (e) {}
   history.push(score);
   if (history.length > 5) history.shift();
   localStorage.setItem(SCORE_HISTORY_KEY, JSON.stringify(history));
@@ -245,46 +220,30 @@ function recordScoreHistory(score) {
 
 function renderScoreChart() {
   let history = [];
-  try {
-    history = JSON.parse(localStorage.getItem(SCORE_HISTORY_KEY)) || [];
-  } catch (e) {}
-
+  try { history = JSON.parse(localStorage.getItem(SCORE_HISTORY_KEY)) || []; } catch (e) {}
   const container = document.getElementById("chart-svg-box");
   if (!container) return;
-
   if (history.length < 2) {
     container.innerHTML = `<div style="font-size: 13px; color: #94a3b8; padding-top: 35px; text-align: center;">再完成 ${2 - history.length} 次測驗即可繪製進步曲線圖 🚀</div>`;
     return;
   }
-
-  const w = 480;
-  const h = 110;
-  const padding = 28;
+  const w = 480, h = 110, padding = 28;
   const stepX = (w - padding * 2) / (history.length - 1);
-
-  const points = history.map((val, idx) => {
-    const x = padding + idx * stepX;
-    const y = h - padding - (val / 100) * (h - padding * 2);
-    return { x, y, val };
-  });
-
+  const points = history.map((val, idx) => ({
+    x: padding + idx * stepX,
+    y: h - padding - (val / 100) * (h - padding * 2),
+    val
+  }));
   const pathData = points.map((p, idx) => (idx === 0 ? `M ${p.x} ${p.y}` : `L ${p.x} ${p.y}`)).join(" ");
-
-  let svgHtml = `
-    <svg viewBox="0 0 ${w} ${h}" style="width: 100%; height: 100%;">
-      <line x1="${padding}" y1="${h - padding}" x2="${w - padding}" y2="${h - padding}" stroke="#e2e8f0" stroke-width="1.5" />
-      <line x1="${padding}" y1="${padding}" x2="${w - padding}" y2="${padding}" stroke="#f1f5f9" stroke-dasharray="3,3" stroke-width="1" />
-      <path d="${pathData}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" />
-  `;
-
+  let svgHtml = `<svg viewBox="0 0 ${w} ${h}" style="width: 100%; height: 100%;">
+    <line x1="${padding}" y1="${h - padding}" x2="${w - padding}" y2="${h - padding}" stroke="#e2e8f0" stroke-width="1.5" />
+    <line x1="${padding}" y1="${padding}" x2="${w - padding}" y2="${padding}" stroke="#f1f5f9" stroke-dasharray="3,3" stroke-width="1" />
+    <path d="${pathData}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" />`;
   points.forEach((p, idx) => {
-    svgHtml += `
-      <circle cx="${p.x}" cy="${p.y}" r="5" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+    svgHtml += `<circle cx="${p.x}" cy="${p.y}" r="5" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
       <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">${p.val}分</text>
-      <text x="${p.x}" y="${h - 8}" text-anchor="middle" font-size="11" fill="#64748b">第${idx + 1}次</text>
-    `;
+      <text x="${p.x}" y="${h - 8}" text-anchor="middle" font-size="11" fill="#64748b">第${idx + 1}次</text>`;
   });
-
   svgHtml += `</svg>`;
   container.innerHTML = svgHtml;
 }
@@ -296,7 +255,6 @@ const ENTRY_PROMPT    = "entry.762033637";
 const ENTRY_WRONG     = "entry.588673430";
 const ENTRY_CORRECT   = "entry.1140385408";
 const STUDENT_NAME    = "林小朋友";
-
 let sessionSentMistakes = new Set();
 
 function submitToGoogleForm(payload) {
@@ -307,7 +265,6 @@ function submitToGoogleForm(payload) {
     formData.append(ENTRY_PROMPT, payload.prompt);
     formData.append(ENTRY_WRONG, payload.wrong);
     formData.append(ENTRY_CORRECT, payload.correct);
-
     fetch(GOOGLE_FORM_URL, {
       method: "POST",
       mode: "no-cors",
@@ -321,7 +278,6 @@ function sendMistakeToGoogleForm(data) {
   const mistakeKey = `${data.qId || data.promptText}_${data.selectedWord}`;
   if (sessionSentMistakes.has(mistakeKey)) return;
   sessionSentMistakes.add(mistakeKey);
-
   submitToGoogleForm({
     module: data.moduleName,
     prompt: data.promptText,
@@ -354,7 +310,6 @@ let comboStreak = 0;
 let cachedVoices = [];
 let isMistakeMode = false;
 let currentMistakeFilter = "all";
-
 let audioReplayRemaining = 1;
 
 let isPaused = false;
@@ -366,15 +321,24 @@ let currentPlayPhase = 0;
 let questionTimer = null;
 let previewTimer = null;
 let timeLeft = 6;
+
 const TOTAL_TIME = 6;
 const GRAMMAR_TIME = 15;
-const READING_TIME = 30;
+const READING_PART1_TIME = 15;
+const READING_PART2_TIME = 120;
+const READING_PART3_TIME = 120;
 
 function getTotalTime() {
   const q = currentQuestions[currentIdx];
   if (!q) return TOTAL_TIME;
   const eff = getEffectiveModule(q);
-  if (eff === "reading") return READING_TIME;
+  if (eff === "reading") {
+    const part = q.part || "";
+    if (part.includes("Part 1")) return READING_PART1_TIME;
+    if (part.includes("Part 2")) return READING_PART2_TIME;
+    if (part.includes("Part 3")) return READING_PART3_TIME;
+    return READING_PART2_TIME;
+  }
   if (eff === "grammar") return GRAMMAR_TIME;
   return TOTAL_TIME;
 }
@@ -387,11 +351,7 @@ let speechStartTimer = null;
 const STORAGE_KEY = "gram_b_quiz_mistakes";
 
 function getMistakes() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-  } catch (e) {
-    return [];
-  }
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch (e) { return []; }
 }
 
 function saveMistake(item) {
@@ -441,9 +401,7 @@ function setMistakeFilter(tag, btn) {
 function initVoices() {
   if ('speechSynthesis' in window) {
     cachedVoices = window.speechSynthesis.getVoices();
-    window.speechSynthesis.onvoiceschanged = () => {
-      cachedVoices = window.speechSynthesis.getVoices();
-    };
+    window.speechSynthesis.onvoiceschanged = () => { cachedVoices = window.speechSynthesis.getVoices(); };
   }
 }
 initVoices();
@@ -451,6 +409,7 @@ initVoices();
 function hasEnglishVoice() {
   return window.speechSynthesis.getVoices().some(v => v.lang && v.lang.toLowerCase().startsWith('en'));
 }
+
 function waitForVoices(callback) {
   if (!('speechSynthesis' in window) || hasEnglishVoice()) { callback(); return; }
   let done = false;
@@ -473,40 +432,20 @@ function warnNoEnglishVoice() {
 }
 
 function stopAllAudio() {
-  if (audioTimer) {
-    clearTimeout(audioTimer);
-    audioTimer = null;
-  }
-  if (ttsWatchdogTimer) {
-    clearTimeout(ttsWatchdogTimer);
-    ttsWatchdogTimer = null;
-  }
-  if (speechStartTimer) {
-    clearTimeout(speechStartTimer);
-    speechStartTimer = null;
-  }
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-  }
+  if (audioTimer) { clearTimeout(audioTimer); audioTimer = null; }
+  if (ttsWatchdogTimer) { clearTimeout(ttsWatchdogTimer); ttsWatchdogTimer = null; }
+  if (speechStartTimer) { clearTimeout(speechStartTimer); speechStartTimer = null; }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   window.currentActiveUtterance = null;
 }
 
 function cancelAutoNextTimer() {
-  if (autoNextTimer) {
-    clearTimeout(autoNextTimer);
-    autoNextTimer = null;
-  }
+  if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
 }
 
 function stopQuestionTimer() {
-  if (questionTimer) {
-    clearInterval(questionTimer);
-    questionTimer = null;
-  }
-  if (previewTimer) {
-    clearInterval(previewTimer);
-    previewTimer = null;
-  }
+  if (questionTimer) { clearInterval(questionTimer); questionTimer = null; }
+  if (previewTimer) { clearInterval(previewTimer); previewTimer = null; }
 }
 
 function setPreviewLock(on) {
@@ -515,15 +454,11 @@ function setPreviewLock(on) {
 }
 
 function setOptionButtonsDisabled(disabledState) {
-  const buttons = document.querySelectorAll(".opt-btn");
-  buttons.forEach(b => {
-    b.disabled = disabledState;
-  });
+  document.querySelectorAll(".opt-btn").forEach(b => { b.disabled = disabledState; });
 }
 
 function togglePauseQuiz() {
   if (!isQuizActive || isAnswering) return;
-
   const overlay = document.getElementById("pause-overlay");
   const pauseBtn = document.getElementById("pause-btn");
 
@@ -531,10 +466,8 @@ function togglePauseQuiz() {
     isPaused = true;
     stopAllAudio();
     cancelAutoNextTimer();
-
     pausedTimeLeft = timeLeft;
     stopQuestionTimer();
-
     overlay.style.display = "flex";
     pauseBtn.textContent = "▶️ 繼續";
   } else {
@@ -608,7 +541,6 @@ function resumePreviewCountdown() {
       isAudioPlayingPhase = true;
       setOptionButtonsDisabled(false);
       setPreviewLock(false);
-      
       if (badgeElem) {
         badgeElem.classList.remove("preview");
         badgeElem.classList.add("waiting");
@@ -628,12 +560,10 @@ function resumePreviewCountdown() {
 function resumeQuestionTimer() {
   timeLeft = pausedTimeLeft > 0 ? pausedTimeLeft : getTotalTime();
   updateTimerVisuals(timeLeft);
-
   questionTimer = setInterval(() => {
     timeLeft--;
     pausedTimeLeft = timeLeft;
     updateTimerVisuals(timeLeft);
-
     if (timeLeft <= 0) {
       stopQuestionTimer();
       handleTimeOut();
@@ -641,27 +571,36 @@ function resumeQuestionTimer() {
   }, 1000);
 }
 
+function formatTimeDisplay(sec) {
+  if (sec >= 60) {
+    const mins = Math.floor(sec / 60);
+    const remSecs = sec % 60;
+    const secStr = remSecs < 10 ? `0${remSecs}` : `${remSecs}`;
+    return `<b id="timer-sec" style="font-size: 16px;">${mins}分${secStr}秒</b>`;
+  }
+  return `<b id="timer-sec" style="font-size: 16px;">${sec}</b> 秒`;
+}
+
 function updateTimerVisuals(sec) {
   const badgeElem = document.getElementById("timer-badge");
   const barElem = document.getElementById("timer-bar");
-
   if (!badgeElem || !barElem) return;
-
   badgeElem.classList.remove("waiting", "warning", "danger", "preview");
   const total = getTotalTime();
   barElem.style.width = `${(sec / total) * 100}%`;
+  const timeHtml = formatTimeDisplay(sec);
 
   if (sec > total * 0.5) {
     barElem.style.backgroundColor = "#22c55e";
-    badgeElem.innerHTML = `⏳ 倒數: <b id="timer-sec" style="font-size: 16px;">${sec}</b> 秒`;
+    badgeElem.innerHTML = `⏳ 倒數: ${timeHtml}`;
   } else if (sec > total * 0.25) {
     barElem.style.backgroundColor = "#eab308";
     badgeElem.classList.add("warning");
-    badgeElem.innerHTML = `⚠️ 剩餘: <b id="timer-sec" style="font-size: 16px;">${sec}</b> 秒`;
+    badgeElem.innerHTML = `⚠️ 剩餘: ${timeHtml}`;
   } else {
     barElem.style.backgroundColor = "#ef4444";
     badgeElem.classList.add("danger");
-    badgeElem.innerHTML = `🚨 快選: <b id="timer-sec" style="font-size: 16px;">${sec}</b> 秒`;
+    badgeElem.innerHTML = `🚨 快選: ${timeHtml}`;
   }
 }
 
@@ -670,7 +609,6 @@ function startPreviewCountdown(onPreviewEndCallback) {
   isPreviewPhase = true;
   setOptionButtonsDisabled(true);
   setPreviewLock(true);
-
   let pTime = PREVIEW_TIME;
   pausedPreviewTimeLeft = pTime;
   const badgeElem = document.getElementById("timer-badge");
@@ -685,9 +623,7 @@ function startPreviewCountdown(onPreviewEndCallback) {
     barElem.style.transition = "none";
     barElem.style.width = "100%";
     barElem.style.backgroundColor = "#6366f1";
-    setTimeout(() => {
-      barElem.style.transition = "width 1s linear";
-    }, 50);
+    setTimeout(() => { barElem.style.transition = "width 1s linear"; }, 50);
   }
 
   previewTimer = setInterval(() => {
@@ -695,7 +631,6 @@ function startPreviewCountdown(onPreviewEndCallback) {
     pausedPreviewTimeLeft = pTime;
     if (barElem) barElem.style.width = `${(pTime / PREVIEW_TIME) * 100}%`;
     if (badgeElem && pTime > 0) badgeElem.innerHTML = `👀 審題預覽中: <b>${pTime}</b> 秒`;
-
     if (pTime <= 0) {
       clearInterval(previewTimer);
       previewTimer = null;
@@ -712,26 +647,19 @@ function startQuestionTimer() {
   isPreviewPhase = false;
   isAudioPlayingPhase = false;
   setOptionButtonsDisabled(false);
-
   timeLeft = getTotalTime();
   pausedTimeLeft = timeLeft;
   const barElem = document.getElementById("timer-bar");
-  
   if (barElem) {
     barElem.style.transition = "none";
     barElem.style.width = "100%";
-    setTimeout(() => {
-      barElem.style.transition = "width 1s linear, background-color 0.4s";
-    }, 50);
+    setTimeout(() => { barElem.style.transition = "width 1s linear, background-color 0.4s"; }, 50);
   }
-
   updateTimerVisuals(timeLeft);
-
   questionTimer = setInterval(() => {
     timeLeft--;
     pausedTimeLeft = timeLeft;
     updateTimerVisuals(timeLeft);
-
     if (timeLeft <= 0) {
       stopQuestionTimer();
       handleTimeOut();
@@ -748,7 +676,6 @@ function expandVocabOptionButtons(q) {
     const mean = (q.meanings && q.meanings[idx]) ? q.meanings[idx] : "";
     const engWord = (q.wordsList && q.wordsList[idx]) ? q.wordsList[idx] : "";
     const kkHtml = kk ? `<span class="kk-badge">${kk}</span>` : "";
-
     if (q.isMeaningQuestion) {
       const wordBadge = engWord ? `<span class="meaning-badge">英文：${engWord}</span>` : "";
       btn.innerHTML = `<b>(${letters[idx]})</b> ${opt} ${wordBadge} ${kkHtml}`;
@@ -761,9 +688,7 @@ function expandVocabOptionButtons(q) {
 
 function revealBlindListeningPrompt(q) {
   const promptElem = document.getElementById("display-prompt");
-  if (promptElem && q.prompt) {
-    promptElem.textContent = q.prompt;
-  }
+  if (promptElem && q.prompt) promptElem.textContent = q.prompt;
 }
 
 function formatReadingPassageHtml(text) {
@@ -775,11 +700,9 @@ function checkAnswer(selectedIdx, targetBtn, correctIdx) {
   isAnswering = true;
   isPreviewPhase = false;
   isAudioPlayingPhase = false;
-
   stopAllAudio();
   cancelAutoNextTimer();
   stopQuestionTimer();
-
   setOptionButtonsDisabled(true);
 
   const playBtn = document.getElementById("play-audio-btn");
@@ -791,17 +714,13 @@ function checkAnswer(selectedIdx, targetBtn, correctIdx) {
   const q = currentQuestions[currentIdx];
   const qMod = getEffectiveModule(q);
 
-  if (qMod === "vocab") {
-    expandVocabOptionButtons(q);
-  } else if (isBlindListeningQuestion(q)) {
-    revealBlindListeningPrompt(q);
-  }
+  if (qMod === "vocab") expandVocabOptionButtons(q);
+  else if (isBlindListeningQuestion(q)) revealBlindListeningPrompt(q);
 
   const correctOptText = q.options[correctIdx];
   const selectedOptText = q.options[selectedIdx];
   const correctEngWord = (q.wordsList && q.wordsList[correctIdx]) ? q.wordsList[correctIdx] : (q.word || correctOptText);
   const correctMeaning = (qMod === "vocab" && q.meanings) ? q.meanings[correctIdx] : (q.meaning || "");
-
   const specificFeedback = (q.dynamicTips && q.dynamicTips[selectedOptText]) ? q.dynamicTips[selectedOptText] : null;
 
   if (selectedIdx === correctIdx) {
@@ -810,33 +729,21 @@ function checkAnswer(selectedIdx, targetBtn, correctIdx) {
     updateComboBanner();
     playSfxCorrect(comboStreak);
     targetBtn.classList.add("correct");
-    
-    if (qMod === "vocab") {
-      feedback.textContent = `答對了！Very Good! 🎉 英文: ${correctEngWord} ，中文: ${correctMeaning}`;
-    } else {
-      feedback.textContent = "答對了！Very Good! 🎉";
-    }
+    feedback.textContent = (qMod === "vocab")
+      ? `答對了！Very Good! 🎉 英文: ${correctEngWord} ，中文: ${correctMeaning}`
+      : "答對了！Very Good! 🎉";
     feedback.style.color = "#15803d";
-
-    if (isMistakeMode) {
-      recordMistakeCorrectMastery(q.qId);
-    }
-
+    if (isMistakeMode) recordMistakeCorrectMastery(q.qId);
     const delayTime = (qMod === "vocab" && q.audioText) ? 1800 : 1200;
-    autoNextTimer = setTimeout(() => {
-      nextQuestion();
-    }, delayTime);
-
+    autoNextTimer = setTimeout(() => { nextQuestion(); }, delayTime);
   } else {
     comboStreak = 0;
     updateComboBanner();
     playSfxWrong();
     targetBtn.classList.add("wrong");
-    if (qMod === "vocab") {
-      feedback.textContent = `答錯囉！正確答案是 (${letters[correctIdx]}) 英文: ${correctEngWord} ，中文: ${correctMeaning}`;
-    } else {
-      feedback.textContent = `答錯囉！正確答案是 (${letters[correctIdx]}) ${correctOptText}`;
-    }
+    feedback.textContent = (qMod === "vocab")
+      ? `答錯囉！正確答案是 (${letters[correctIdx]}) 英文: ${correctEngWord} ，中文: ${correctMeaning}`
+      : `答錯囉！正確答案是 (${letters[correctIdx]}) ${correctOptText}`;
     feedback.style.color = "#b91c1c";
     if (buttons[correctIdx]) buttons[correctIdx].classList.add("correct");
 
@@ -856,12 +763,10 @@ function checkAnswer(selectedIdx, targetBtn, correctIdx) {
       tip: q.tip || "",
       rawQuestion: JSON.parse(JSON.stringify(q))
     });
-
     document.getElementById("next-btn").style.display = "inline-block";
   }
 
-  const currentScore = Math.round((correctCount / currentQuestions.length) * 100);
-  document.getElementById("score").textContent = currentScore;
+  document.getElementById("score").textContent = Math.round((correctCount / currentQuestions.length) * 100);
 
   const tipBox = document.getElementById("tip-box");
   if (tipBox) {
@@ -877,9 +782,7 @@ function checkAnswer(selectedIdx, targetBtn, correctIdx) {
   }
 
   if (qMod === "vocab" && q.audioText) {
-    audioTimer = setTimeout(() => {
-      playSpeech(q.audioText);
-    }, 350);
+    audioTimer = setTimeout(() => { playSpeech(q.audioText); }, 350);
   }
 }
 
@@ -888,13 +791,11 @@ function handleTimeOut() {
   isAnswering = true;
   isPreviewPhase = false;
   isAudioPlayingPhase = false;
-
   stopAllAudio();
   cancelAutoNextTimer();
   comboStreak = 0;
   updateComboBanner();
   playSfxWrong();
-
   setOptionButtonsDisabled(true);
 
   const playBtn = document.getElementById("play-audio-btn");
@@ -906,26 +807,18 @@ function handleTimeOut() {
   const q = currentQuestions[currentIdx];
   const qMod = getEffectiveModule(q);
 
-  if (qMod === "vocab") {
-    expandVocabOptionButtons(q);
-  } else if (isBlindListeningQuestion(q)) {
-    revealBlindListeningPrompt(q);
-  }
+  if (qMod === "vocab") expandVocabOptionButtons(q);
+  else if (isBlindListeningQuestion(q)) revealBlindListeningPrompt(q);
 
   const correctOptText = q.options[q.ans];
   const correctEngWord = (q.wordsList && q.wordsList[q.ans]) ? q.wordsList[q.ans] : (q.word || correctOptText);
   const correctMeaning = (qMod === "vocab" && q.meanings) ? q.meanings[q.ans] : (q.meaning || "");
 
-  if (qMod === "vocab") {
-    feedback.textContent = `⏰ 時間到！正確答案是 (${letters[q.ans]}) 英文: ${correctEngWord} ，中文: ${correctMeaning}`;
-  } else {
-    feedback.textContent = `⏰ 時間到！正確答案是 (${letters[q.ans]}) ${correctOptText}`;
-  }
+  feedback.textContent = (qMod === "vocab")
+    ? `⏰ 時間到！正確答案是 (${letters[q.ans]}) 英文: ${correctEngWord} ，中文: ${correctMeaning}`
+    : `⏰ 時間到！正確答案是 (${letters[q.ans]}) ${correctOptText}`;
   feedback.style.color = "#dc2626";
-
-  if (buttons[q.ans]) {
-    buttons[q.ans].classList.add("correct");
-  }
+  if (buttons[q.ans]) buttons[q.ans].classList.add("correct");
 
   let moduleTitle = "核心單字";
   if (qMod === "grammar") moduleTitle = "重點文法";
@@ -944,21 +837,15 @@ function handleTimeOut() {
     rawQuestion: JSON.parse(JSON.stringify(q))
   });
 
-  const currentScore = Math.round((correctCount / currentQuestions.length) * 100);
-  document.getElementById("score").textContent = currentScore;
-
+  document.getElementById("score").textContent = Math.round((correctCount / currentQuestions.length) * 100);
   if (q.tip) {
     const tipBox = document.getElementById("tip-box");
     tipBox.innerHTML = q.tip;
     tipBox.style.display = "block";
   }
-
   if (qMod === "vocab" && q.audioText) {
-    audioTimer = setTimeout(() => {
-      playSpeech(q.audioText);
-    }, 350);
+    audioTimer = setTimeout(() => { playSpeech(q.audioText); }, 350);
   }
-
   document.getElementById("next-btn").style.display = "inline-block";
 }
 
@@ -1040,11 +927,13 @@ function setupStartScreen() {
       descElem.textContent = "選項順序與原卷不同，Part 1 附中文畫面描述，Part 3/4 對話依原卷念兩遍，點擊重聽可再聽完整內容。";
     }
   } else if (currentModule === "reading") {
+    const p2Min = Math.round(READING_PART2_TIME / 60);
+    const p3Min = Math.round(READING_PART3_TIME / 60);
     const stageLabels = {
-      all: ["📘 閱讀全真模擬測驗 (Q51~100 共 50題)", "選項順序已打亂與原卷不同！答錯時會立即顯示錯誤原因說明，每題限時 30 秒！"],
-      part1: ["📘 Reading Part 1：句子填空 (15題)", "測試基本時態、介系詞、代名詞與疑問詞，每題限時 30 秒！"],
-      part2: ["📘 Reading Part 2：短文克漏字填空 (20題)", "閱讀 4 篇生活短文並選出最適合的空格字詞，每題限時 30 秒！"],
-      part3: ["📘 Reading Part 3：圖表與文章閱讀理解 (15題)", "包含家庭生活短文、電影海報、臥室擺設圖與浴室告示判讀，每題限時 30 秒！"]
+      all: ["📘 閱讀全真模擬測驗 (Q51~100 共 50題)", `Part 1 限時 ${READING_PART1_TIME} 秒，Part 2 限時 ${p2Min} 分鐘，Part 3 限時 ${p3Min} 分鐘；選項順序已打亂，答錯立即顯示錯誤原因！`],
+      part1: ["📘 Reading Part 1：句子填空 (15題)", `測試基本時態、介系詞、代名詞與疑問詞，每題限時 ${READING_PART1_TIME} 秒！`],
+      part2: ["📘 Reading Part 2：短文克漏字填空 (20題)", `閱讀 4 篇生活短文並選出最適合的空格字詞，每題限時 ${p2Min} 分鐘！`],
+      part3: ["📘 Reading Part 3：圖表與文章閱讀理解 (15題)", `包含家庭生活短文、電影海報、臥室擺設圖與浴室告示判讀，每題限時 ${p3Min} 分鐘！`]
     };
     const info = stageLabels[currentReadingStage] || stageLabels.all;
     titleElem.textContent = info[0];
@@ -1094,7 +983,6 @@ function renderAnalysisScreen() {
 
   const container = document.getElementById("mistake-list-container");
   container.innerHTML = "";
-
   if (filtered.length === 0) {
     container.innerHTML = `<div style="color: #64748b; padding: 20px;">此類別沒有任何錯題紀錄 🎉</div>`;
     return;
@@ -1103,10 +991,10 @@ function renderAnalysisScreen() {
   filtered.forEach((m, idx) => {
     const item = document.createElement("div");
     item.className = "mistake-item";
-    
     const count = m.masteryCount || 0;
-    let badgeHtml = count === 1 ? `<span class="mastery-badge level-1">⭐ 熟練度: 1/2 (掌握中)</span>` : `<span class="mastery-badge">熟練度: 0/2 (需加強)</span>`;
-
+    const badgeHtml = count === 1
+      ? `<span class="mastery-badge level-1">⭐ 熟練度: 1/2 (掌握中)</span>`
+      : `<span class="mastery-badge">熟練度: 0/2 (需加強)</span>`;
     item.innerHTML = `
       <div class="mistake-item-header">
         <span class="mistake-q">#${idx + 1} [${m.moduleName}] ${m.promptText}</span>
@@ -1126,11 +1014,8 @@ function startMistakeReviewQuiz() {
     alert("目前沒有任何錯題可進行重測！");
     return;
   }
-
   getAudioContext();
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.resume();
-  }
+  if ('speechSynthesis' in window) window.speechSynthesis.resume();
 
   isMistakeMode = true;
   isQuizActive = true;
@@ -1153,7 +1038,6 @@ function startMistakeReviewQuiz() {
     if (rawQ.fullAudioText) rawQ.audioText = rawQ.fullAudioText;
     return buildSyncedQuestion(rawQ);
   });
-
   currentIdx = 0;
   correctCount = 0;
   document.getElementById("score").textContent = "0";
@@ -1161,17 +1045,12 @@ function startMistakeReviewQuiz() {
 }
 
 function handleResultRestart() {
-  if (isMistakeMode) {
-    startMistakeReviewQuiz();
-  } else {
-    unlockAudioAndStart();
-  }
+  if (isMistakeMode) startMistakeReviewQuiz();
+  else unlockAudioAndStart();
 }
 
-// 強制洗牌且保證選項順序與正解位置皆與原始不同（Derangement 錯排）
 function buildSyncedQuestion(q) {
   if (!q.options || q.options.length === 0) return Object.assign({}, q);
-
   const letters = ["A", "B", "C", "D"];
   const combined = q.options.map((opt, idx) => ({
     origIdx: idx,
@@ -1186,8 +1065,7 @@ function buildSyncedQuestion(q) {
   if (combined.length > 1) {
     let attempts = 0;
     while (attempts < 30) {
-      const anySamePos = shuffled.some((item, newIdx) => item.origIdx === newIdx);
-      if (!anySamePos) break;
+      if (!shuffled.some((item, newIdx) => item.origIdx === newIdx)) break;
       shuffled = shuffleArray(combined);
       attempts++;
     }
@@ -1282,7 +1160,6 @@ function startCurrentQuiz() {
 
   const finalPool = shouldShuffleQuestions ? shuffleArray(source) : source.slice();
   currentQuestions = finalPool.map(q => buildSyncedQuestion(JSON.parse(JSON.stringify(q))));
-
   currentIdx = 0;
   correctCount = 0;
   document.getElementById("score").textContent = "0";
@@ -1369,7 +1246,6 @@ function switchListeningStage(stage) {
   currentListeningStage = stage;
   const subBtns = document.querySelectorAll("#listening-subnav .sub-btn");
   subBtns.forEach(b => b.classList.remove("active"));
-
   if (stage === 'guide') {
     if (subBtns[0]) subBtns[0].classList.add("active");
     renderGuideScreen();
@@ -1386,8 +1262,7 @@ function switchReadingStage(stage) {
   currentReadingStage = stage;
   const subBtns = document.querySelectorAll("#reading-subnav .sub-btn");
   subBtns.forEach(b => b.classList.remove("active"));
-  const stageOrder = ['all', 'part1', 'part2', 'part3'];
-  const idx = stageOrder.indexOf(stage);
+  const idx = ['all', 'part1', 'part2', 'part3'].indexOf(stage);
   if (idx >= 0 && subBtns[idx]) subBtns[idx].classList.add("active");
   setupStartScreen();
 }
@@ -1397,19 +1272,13 @@ function playSpeech(text, callback) {
     if (callback) callback();
     return;
   }
-
-  if (ttsWatchdogTimer) {
-    clearTimeout(ttsWatchdogTimer);
-    ttsWatchdogTimer = null;
-  }
-
+  if (ttsWatchdogTimer) { clearTimeout(ttsWatchdogTimer); ttsWatchdogTimer = null; }
   window.speechSynthesis.cancel();
   if (speechStartTimer) clearTimeout(speechStartTimer);
   speechStartTimer = setTimeout(() => {
     speechStartTimer = null;
     const utter = new SpeechSynthesisUtterance(text);
     window.currentActiveUtterance = utter;
-
     const speedSelect = document.getElementById("speed-select");
     const volumeRange = document.getElementById("volume-range");
     const currentRate = speedSelect ? parseFloat(speedSelect.value) : 0.85;
@@ -1421,39 +1290,23 @@ function playSpeech(text, callback) {
     utter.pitch = 1.0;
 
     cachedVoices = window.speechSynthesis.getVoices();
-
-    const preferredVoices = [
-      "Google US English",
-      "Microsoft Aria",
-      "Microsoft Jenny",
-      "Microsoft Zira",
-      "Samantha",
-      "Alex"
-    ];
-
+    const preferredVoices = ["Google US English", "Microsoft Aria", "Microsoft Jenny", "Microsoft Zira", "Samantha", "Alex"];
     const englishVoices = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith('en'));
     let selectedVoice = null;
     for (let pref of preferredVoices) {
       selectedVoice = englishVoices.find(v => v.name.includes(pref));
       if (selectedVoice) break;
     }
-
     if (!selectedVoice) selectedVoice = englishVoices.find(v => v.lang.toLowerCase().replace('_', '-').startsWith('en-us'));
     if (!selectedVoice) selectedVoice = englishVoices[0];
     if (!selectedVoice && cachedVoices.length > 0) warnNoEnglishVoice();
-    
-    if (selectedVoice) {
-      utter.voice = selectedVoice;
-    }
+    if (selectedVoice) utter.voice = selectedVoice;
 
     let hasHandled = false;
     const finishExecution = () => {
       if (hasHandled) return;
       hasHandled = true;
-      if (ttsWatchdogTimer) {
-        clearTimeout(ttsWatchdogTimer);
-        ttsWatchdogTimer = null;
-      }
+      if (ttsWatchdogTimer) { clearTimeout(ttsWatchdogTimer); ttsWatchdogTimer = null; }
       window.currentActiveUtterance = null;
       if (callback) callback();
     };
@@ -1466,20 +1319,15 @@ function playSpeech(text, callback) {
 
     const wordsCount = text.split(/\s+/).length;
     const expectedTimeMs = Math.max(4000, (wordsCount / currentRate) * 1200 + 4000);
-    ttsWatchdogTimer = setTimeout(() => {
-      finishExecution();
-    }, expectedTimeMs);
-
+    ttsWatchdogTimer = setTimeout(finishExecution, expectedTimeMs);
     window.speechSynthesis.speak(utter);
   }, 50);
 }
 
 function playCurrentAudioUser() {
   if (audioReplayRemaining <= 0 || isPaused || isAnswering || isPreviewPhase || isAudioPlayingPhase) return;
-
   audioReplayRemaining--;
   updateAudioReplayButton();
-
   pausedTimeLeft = timeLeft;
   stopQuestionTimer();
   cancelAutoNextTimer();
@@ -1492,7 +1340,6 @@ function playCurrentAudioUser() {
     badgeElem.classList.add("waiting");
     badgeElem.textContent = "🎧 聆聽中...";
   }
-
   playCurrentAudio(() => {
     isAudioPlayingPhase = false;
     isUserReplayPhase = false;
@@ -1526,9 +1373,7 @@ function playCurrentAudio(onFinishedCallback, useFullAudio = false) {
     if (onFinishedCallback) onFinishedCallback();
     return;
   }
-
   const targetSpeechText = (useFullAudio && q.fullAudioText) ? q.fullAudioText : q.audioText;
-
   if (q.repeat && !useFullAudio) {
     currentPlayPhase = 1;
     playSpeech(targetSpeechText, () => {
@@ -1555,7 +1400,6 @@ function loadQuestion() {
   stopAllAudio();
   cancelAutoNextTimer();
   stopQuestionTimer();
-
   isAnswering = false;
   isPreviewPhase = false;
   isAudioPlayingPhase = false;
@@ -1564,18 +1408,12 @@ function loadQuestion() {
   timeLeft = getTotalTime();
   pausedTimeLeft = timeLeft;
 
-  if ('speechSynthesis' in window && window.speechSynthesis.paused) {
-    window.speechSynthesis.resume();
-  }
-
-  if (!currentQuestions || currentQuestions.length === 0 || !currentQuestions[currentIdx]) {
-    return;
-  }
+  if ('speechSynthesis' in window && window.speechSynthesis.paused) window.speechSynthesis.resume();
+  if (!currentQuestions || currentQuestions.length === 0 || !currentQuestions[currentIdx]) return;
 
   const q = currentQuestions[currentIdx];
   const qMod = getEffectiveModule(q);
   const isBlind = isBlindListeningQuestion(q);
-
   audioReplayRemaining = 1;
 
   const audioControls = document.getElementById("audio-ctrl-group");
@@ -1614,7 +1452,6 @@ function loadQuestion() {
 
   const imgContainer = document.getElementById("question-image-container");
   const sceneBox = document.getElementById("scene-hint-box");
-
   if (q.svgData) {
     imgContainer.innerHTML = q.svgData;
     imgContainer.style.display = "block";
@@ -1638,18 +1475,15 @@ function loadQuestion() {
 
   const container = document.getElementById("options-container");
   container.innerHTML = "";
-
   const letters = ["A", "B", "C", "D"];
   q.options.forEach((opt, idx) => {
     const btn = document.createElement("button");
     btn.className = "opt-btn";
     btn.id = `opt-btn-${idx}`;
-    
     let kkHtml = "";
     if (qMod === "vocab" && !q.isMeaningQuestion && q.kkList && q.kkList[idx]) {
       kkHtml = `<span class="kk-badge">${q.kkList[idx]}</span>`;
     }
-
     btn.innerHTML = `<b>(${letters[idx]})</b> ${opt} ${kkHtml}`;
     btn.onclick = () => checkAnswer(idx, btn, q.ans);
     container.appendChild(btn);
@@ -1683,7 +1517,6 @@ function loadQuestion() {
       badgeElem.classList.add("waiting");
       badgeElem.textContent = "🎧 聆聽中...";
     }
-
     let hasStartedTimer = false;
     const triggerTimer = () => {
       if (hasStartedTimer) return;
@@ -1694,19 +1527,11 @@ function loadQuestion() {
         startQuestionTimer();
       }
     };
-
-    playCurrentAudio(() => {
-      triggerTimer();
-    });
-    audioTimer = setTimeout(() => {
-      triggerTimer();
-    }, 1500);
-
+    playCurrentAudio(triggerTimer);
+    audioTimer = setTimeout(triggerTimer, 1500);
   } else {
     const badgeElem = document.getElementById("timer-badge");
-    if (badgeElem) {
-      badgeElem.classList.remove("waiting", "preview");
-    }
+    if (badgeElem) badgeElem.classList.remove("waiting", "preview");
     startQuestionTimer();
   }
 }
@@ -1715,7 +1540,6 @@ function nextQuestion() {
   stopAllAudio();
   cancelAutoNextTimer();
   stopQuestionTimer();
-
   currentIdx++;
   if (currentIdx < currentQuestions.length) {
     loadQuestion();
@@ -1726,12 +1550,8 @@ function nextQuestion() {
     const finalScore = Math.round((correctCount / currentQuestions.length) * 100);
     document.getElementById("final-score").textContent = finalScore;
     document.getElementById("result-screen").style.display = "flex";
-
     const restartBtn = document.getElementById("result-restart-btn");
-    if (restartBtn) {
-      restartBtn.textContent = isMistakeMode ? "🔄 繼續重測錯題" : "🔄 重新隨機測驗";
-    }
-
+    if (restartBtn) restartBtn.textContent = isMistakeMode ? "🔄 繼續重測錯題" : "🔄 重新隨機測驗";
     if (finalScore >= 80) playSfxVictory();
     if (finalScore === 100) unlockBadge("perfect");
     unlockBadge("first");
@@ -1743,7 +1563,6 @@ function nextQuestion() {
     if (currentModule === "listening") moduleName = `官方聽力 (${currentListeningStage})`;
     if (currentModule === "reading") moduleName = `官方閱讀測驗 (${currentReadingStage})`;
     if (isMistakeMode) moduleName = "錯題專項重測";
-
     sendSessionSummaryToGoogleForm(moduleName, finalScore, currentQuestions.length, correctCount);
   }
 }
