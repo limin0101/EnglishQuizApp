@@ -925,6 +925,9 @@ function setupStartScreen() {
     if (currentListeningStage === "p1") {
       titleElem.textContent = "🎯 Practice 1 聽力全真模擬測驗 (50題)";
       descElem.textContent = "選項順序與原卷不同，Part 1 附中文畫面描述，Part 3/4 對話依原卷念兩遍，點擊重聽可再聽完整內容。";
+    } else if (currentListeningStage === "p2") {
+      titleElem.textContent = "🎯 Practice 2 聽力全真模擬測驗 (50題)";
+      descElem.textContent = "收錄 Practice TEST 2 完整 50 題與專屬錯因診斷，選項順序已錯排打亂，點擊重聽可再聽完整內容。";
     }
   } else if (currentModule === "reading") {
     const p2Min = Math.round(READING_PART2_TIME / 60);
@@ -1141,6 +1144,9 @@ function startCurrentQuiz() {
     if (currentListeningStage === "p1") {
       source = (typeof buildDynamicMockP1 === 'function') ? buildDynamicMockP1() : ((typeof rawMockP1 !== 'undefined') ? rawMockP1 : []);
       shouldShuffleQuestions = false;
+    } else if (currentListeningStage === "p2") {
+      source = (typeof buildDynamicMockP2 === 'function') ? buildDynamicMockP2() : ((typeof rawMockP2 !== 'undefined') ? rawMockP2 : []);
+      shouldShuffleQuestions = false;
     }
   } else if (currentModule === "reading") {
     if (typeof buildDynamicReadingTest === 'function') {
@@ -1251,6 +1257,9 @@ function switchListeningStage(stage) {
     renderGuideScreen();
   } else if (stage === 'p1') {
     if (subBtns[1]) subBtns[1].classList.add("active");
+    setupStartScreen();
+  } else if (stage === 'p2') {
+    if (subBtns[2]) subBtns[2].classList.add("active");
     setupStartScreen();
   }
 }
