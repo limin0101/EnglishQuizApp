@@ -1,7 +1,7 @@
 /**
  * ===================================================================
  * @file svg-assets.js
- * @description 動態與靜態 SVG 向量圖形庫 (聽力 Practice 1 & 2 Q1~Q10 + 閱讀 Q91~Q100)
+ * @description 動態與靜態 SVG 向量圖形庫 (聽力 P1 + 閱讀 P1 & P2)
  * ===================================================================
  */
 
@@ -66,19 +66,6 @@ window.p1SvgImages = {
   q10: generateClockSvg(10, 10)
 };
 
-window.p2SvgImages = {
-  q1: `<svg viewBox="0 0 300 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="200" fill="#fefce8"/><rect x="25" y="45" width="75" height="125" fill="#92400e" rx="4"/><rect x="33" y="55" width="27" height="105" fill="#e2e8f0"/><rect x="65" y="55" width="27" height="105" fill="#e2e8f0"/><path d="M40,80 L53,80 L57,118 L36,118 Z" fill="#ec4899"/><path d="M72,80 L85,80 L89,118 L68,118 Z" fill="#38bdf8"/><rect x="130" y="95" width="145" height="70" fill="#78350f" rx="6"/><rect x="137" y="106" width="131" height="48" fill="#60a5fa" rx="4"/><rect x="148" y="88" width="46" height="22" fill="#ffffff" stroke="#94a3b8" stroke-width="2" rx="6"/><rect x="206" y="88" width="46" height="22" fill="#ffffff" stroke="#94a3b8" stroke-width="2" rx="6"/><rect x="180" y="25" width="44" height="36" fill="#ffffff" stroke="#475569" stroke-width="3"/><circle cx="202" cy="43" r="9" fill="#facc15"/></svg>`,
-  q2: `<svg viewBox="0 0 300 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="200" fill="#eff6ff"/><rect x="55" y="16" width="190" height="34" fill="#1e293b" rx="6"/><text x="150" y="38" font-size="16" font-weight="bold" fill="#facc15" text-anchor="middle">MOVIE TICKET</text><rect x="70" y="58" width="48" height="38" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><rect x="126" y="58" width="48" height="38" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><rect x="182" y="58" width="48" height="38" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><line x1="25" y1="145" x2="275" y2="145" stroke="#dc2626" stroke-width="4"/><circle cx="55" cy="122" r="14" fill="#fed7aa"/><rect x="43" y="136" width="24" height="38" fill="#3b82f6" rx="5"/><circle cx="102" cy="122" r="14" fill="#fed7aa"/><rect x="90" y="136" width="24" height="38" fill="#ec4899" rx="5"/><circle cx="150" cy="122" r="14" fill="#fed7aa"/><rect x="138" y="136" width="24" height="38" fill="#22c55e" rx="5"/><circle cx="198" cy="122" r="14" fill="#fed7aa"/><rect x="186" y="136" width="24" height="38" fill="#f59e0b" rx="5"/><circle cx="245" cy="122" r="14" fill="#fed7aa"/><rect x="233" y="136" width="24" height="38" fill="#8b5cf6" rx="5"/></svg>`,
-  q3: `<svg viewBox="0 0 300 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="200" fill="#ecfdf5"/><rect x="12" y="45" width="92" height="107" fill="#ef4444" rx="6"/><circle cx="58" cy="70" r="12" fill="#ffffff"/><rect x="55" y="63" width="6" height="14" fill="#ef4444"/><rect x="51" y="67" width="14" height="6" fill="#ef4444"/><text x="58" y="112" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">HOSPITAL</text><rect x="112" y="68" width="82" height="84" fill="#f59e0b" rx="6"/><text x="153" y="104" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">POST</text><text x="153" y="119" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">OFFICE</text><rect x="202" y="62" width="86" height="90" fill="#0284c7" rx="6"/><text x="245" y="100" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">SUPER-</text><text x="245" y="115" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">MARKET</text><line x1="8" y1="162" x2="292" y2="162" stroke="#94a3b8" stroke-width="4"/></svg>`,
-  q4: `<svg viewBox="0 0 300 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="200" fill="#fef2f2"/><rect x="45" y="65" width="95" height="68" fill="#334155" rx="6"/><rect x="53" y="73" width="79" height="52" fill="#0284c7"/><rect x="75" y="133" width="35" height="10" fill="#475569"/><rect x="58" y="143" width="70" height="8" fill="#64748b" rx="3"/><text x="92" y="104" font-size="15" font-weight="bold" fill="#fef08a" text-anchor="middle">ERROR?</text><circle cx="205" cy="95" r="24" fill="#fed7aa"/><circle cx="196" cy="92" r="3" fill="#1e293b"/><circle cx="212" cy="92" r="3" fill="#1e293b"/><path d="M198,106 Q204,102 210,106" stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="183" y="120" width="44" height="48" fill="#ec4899" rx="8"/><text x="172" y="55" font-size="22" font-weight="bold" fill="#dc2626">?</text><text x="202" y="45" font-size="26" font-weight="bold" fill="#dc2626">?</text><text x="234" y="58" font-size="22" font-weight="bold" fill="#dc2626">?</text></svg>`,
-  q5: `<svg viewBox="0 0 300 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="200" fill="#fffbeb"/><rect x="30" y="128" width="240" height="16" fill="#b45309" rx="3"/><rect x="46" y="144" width="10" height="44" fill="#78350f"/><rect x="244" y="144" width="10" height="44" fill="#78350f"/><circle cx="95" cy="72" r="22" fill="#fed7aa"/><path d="M84,68 Q88,65 92,68" stroke="#1e293b" stroke-width="2" fill="none"/><path d="M98,68 Q102,65 106,68" stroke="#1e293b" stroke-width="2" fill="none"/><ellipse cx="95" cy="82" rx="7" ry="8" fill="#991b1b"/><rect x="74" y="94" width="42" height="34" fill="#38bdf8" rx="6"/><rect x="68" y="102" width="54" height="16" fill="#1e293b" rx="3"/><text x="95" y="114" font-size="10" font-weight="bold" fill="#ffffff" text-anchor="middle">Tina</text><circle cx="205" cy="72" r="22" fill="#fed7aa"/><path d="M194,68 Q198,64 202,68" stroke="#1e293b" stroke-width="2" fill="none"/><path d="M208,68 Q212,64 216,68" stroke="#1e293b" stroke-width="2" fill="none"/><path d="M198,80 Q205,86 212,80" stroke="#1e293b" stroke-width="2" fill="none"/><line x1="184" y1="94" x2="174" y2="44" stroke="#fed7aa" stroke-width="7" stroke-linecap="round"/><line x1="226" y1="94" x2="236" y2="44" stroke="#fed7aa" stroke-width="7" stroke-linecap="round"/><rect x="184" y="94" width="42" height="34" fill="#ec4899" rx="6"/><text x="205" y="114" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">Jennifer</text></svg>`,
-  q6: generateClockSvg(4, 45),
-  q7: `<svg viewBox="0 0 300 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="200" fill="#eff6ff"/><rect x="20" y="92" width="95" height="68" fill="#38bdf8" rx="6"/><rect x="26" y="80" width="35" height="18" fill="#ffffff" stroke="#cbd5e1" rx="5"/><rect x="135" y="100" width="128" height="54" fill="#f59e0b" rx="10"/><rect x="143" y="74" width="112" height="36" fill="#d97706" rx="8"/><rect x="130" y="96" width="18" height="58" fill="#b45309" rx="6"/><rect x="250" y="96" width="18" height="58" fill="#b45309" rx="6"/><rect x="200" y="54" width="76" height="6" fill="#78350f" rx="2"/><rect x="215" y="26" width="46" height="28" fill="#64748b" rx="4"/><circle cx="228" cy="40" r="6" fill="#cbd5e1"/><circle cx="248" cy="40" r="6" fill="#cbd5e1"/><line x1="25" y1="32" x2="105" y2="32" stroke="#475569" stroke-width="4"/><polygon points="48,46 38,56 58,56" fill="none" stroke="#475569" stroke-width="2"/><polygon points="82,46 72,56 92,56" fill="none" stroke="#475569" stroke-width="2"/></svg>`,
-  q8: `<svg viewBox="0 0 300 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="200" fill="#fef2f2"/><rect x="18" y="138" width="84" height="10" fill="#b45309" rx="3"/><line x1="60" y1="148" x2="60" y2="180" stroke="#78350f" stroke-width="6"/><rect x="198" y="138" width="84" height="10" fill="#b45309" rx="3"/><line x1="240" y1="148" x2="240" y2="180" stroke="#78350f" stroke-width="6"/><rect x="46" y="34" width="84" height="86" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" rx="4"/><circle cx="88" cy="68" r="24" fill="#ffffff" stroke="#dc2626" stroke-width="5"/><line x1="71" y1="51" x2="105" y2="85" stroke="#dc2626" stroke-width="5"/><text x="88" y="108" font-size="9" font-weight="bold" fill="#1e293b" text-anchor="middle">NO SMOKING</text><rect x="170" y="34" width="84" height="86" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" rx="4"/><circle cx="212" cy="68" r="24" fill="#ffffff" stroke="#dc2626" stroke-width="5"/><line x1="195" y1="51" x2="229" y2="85" stroke="#dc2626" stroke-width="5"/><text x="212" y="108" font-size="9" font-weight="bold" fill="#1e293b" text-anchor="middle">NO SMOKING</text></svg>`,
-  q9: `<svg viewBox="0 0 300 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="125" fill="#bae6fd"/><rect y="125" width="300" height="75" fill="#86efac"/><polygon points="225,25 255,48 225,75 200,48" fill="#f43f5e"/><line x1="225" y1="75" x2="185" y2="122" stroke="#475569" stroke-width="2"/><circle cx="185" cy="108" r="14" fill="#fed7aa"/><rect x="175" y="122" width="20" height="34" fill="#ec4899" rx="5"/><circle cx="95" cy="102" r="16" fill="#fed7aa"/><rect x="78" y="118" width="34" height="36" fill="#0284c7" rx="6"/><rect x="52" y="142" width="44" height="28" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/><circle cx="74" cy="156" r="6" fill="#facc15"/><line x1="100" y1="132" x2="82" y2="152" stroke="#fed7aa" stroke-width="4"/></svg>`,
-  q10: `<svg viewBox="0 0 300 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="200" fill="#fffbeb"/><circle cx="75" cy="58" r="22" fill="#fed7aa"/><circle cx="150" cy="52" r="20" fill="#fed7aa"/><circle cx="225" cy="58" r="22" fill="#fed7aa"/><rect x="25" y="108" width="250" height="75" fill="#fde68a" rx="10"/><path d="M40,125 Q75,168 110,125 Z" fill="#dc2626"/><path d="M115,120 Q150,168 185,120 Z" fill="#ef4444"/><path d="M190,125 Q225,168 260,125 Z" fill="#dc2626"/><path d="M48,122 Q62,114 75,122 Q88,114 102,122" stroke="#facc15" stroke-width="4" fill="none"/><path d="M122,118 Q138,108 150,118 Q162,108 178,118" stroke="#facc15" stroke-width="5" fill="none"/><path d="M198,122 Q212,114 225,122 Q238,114 252,122" stroke="#facc15" stroke-width="4" fill="none"/><line x1="158" y1="86" x2="142" y2="118" stroke="#78350f" stroke-width="3"/><line x1="166" y1="86" x2="148" y2="118" stroke="#78350f" stroke-width="3"/></svg>`
-};
-
 window.readingSvgImages = {
   q91_94: `<svg viewBox="0 0 300 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
     <rect width="300" height="200" fill="#0f172a"/>
@@ -123,26 +110,149 @@ window.readingSvgImages = {
     <text x="41" y="96" font-size="9.5" font-weight="bold" fill="#15803d" text-anchor="middle">"Do" dry</text>
     <text x="41" y="110" font-size="9.5" font-weight="bold" fill="#15803d" text-anchor="middle">your</text>
     <text x="41" y="124" font-size="9.5" font-weight="bold" fill="#15803d" text-anchor="middle">hands</text>
-
     <rect x="80" y="14" width="66" height="172" fill="#ffffff" stroke="#334155" stroke-width="2" rx="4"/>
     <circle cx="113" cy="48" r="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
     <text x="113" y="53" font-size="10" font-weight="bold" fill="#15803d" text-anchor="middle">FLUSH</text>
     <text x="113" y="96" font-size="9" font-weight="bold" fill="#15803d" text-anchor="middle">"Do" flush</text>
     <text x="113" y="110" font-size="9" font-weight="bold" fill="#15803d" text-anchor="middle">the toilet</text>
     <text x="113" y="124" font-size="9" font-weight="bold" fill="#15803d" text-anchor="middle">after use</text>
-
     <rect x="152" y="14" width="66" height="172" fill="#ffffff" stroke="#334155" stroke-width="2" rx="4"/>
     <circle cx="185" cy="48" r="16" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
     <line x1="174" y1="37" x2="196" y2="59" stroke="#dc2626" stroke-width="2.5"/>
     <text x="185" y="96" font-size="9" font-weight="bold" fill="#b91c1c" text-anchor="middle">"Don't" stand</text>
     <text x="185" y="110" font-size="9" font-weight="bold" fill="#b91c1c" text-anchor="middle">on the</text>
     <text x="185" y="124" font-size="9" font-weight="bold" fill="#b91c1c" text-anchor="middle">toilet</text>
-
     <rect x="224" y="14" width="68" height="172" fill="#ffffff" stroke="#334155" stroke-width="2" rx="4"/>
     <circle cx="258" cy="48" r="16" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
     <line x1="247" y1="37" x2="269" y2="59" stroke="#dc2626" stroke-width="2.5"/>
     <text x="258" y="96" font-size="8.5" font-weight="bold" fill="#b91c1c" text-anchor="middle">"Don't" leave</text>
     <text x="258" y="110" font-size="8.5" font-weight="bold" fill="#b91c1c" text-anchor="middle">the water</text>
     <text x="258" y="124" font-size="8.5" font-weight="bold" fill="#b91c1c" text-anchor="middle">running</text>
+  </svg>`
+};
+
+window.reading2SvgImages = {
+  q91_93: `<svg viewBox="0 0 300 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <rect width="300" height="200" fill="#cbd5e1"/>
+    <rect x="0" y="54" width="300" height="16" fill="#64748b"/>
+    <rect x="0" y="124" width="300" height="16" fill="#64748b"/>
+    <rect x="92" y="0" width="12" height="200" fill="#64748b"/>
+    <rect x="196" y="0" width="12" height="200" fill="#64748b"/>
+    <text x="150" y="65" font-size="8" font-weight="bold" fill="#ffffff" text-anchor="middle">Green Street</text>
+    <text x="46" y="135" font-size="7.5" font-weight="bold" fill="#ffffff" text-anchor="middle">Main Street</text>
+    <text x="254" y="135" font-size="7.5" font-weight="bold" fill="#ffffff" text-anchor="middle">King Street</text>
+    <rect x="8" y="8" width="80" height="42" fill="#22c55e" rx="4"/>
+    <text x="48" y="33" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">PARK</text>
+    <rect x="108" y="8" width="84" height="42" fill="#0284c7" rx="4"/>
+    <text x="150" y="33" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">SCHOOL</text>
+    <rect x="212" y="8" width="80" height="42" fill="#f59e0b" rx="4"/>
+    <text x="252" y="33" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">LIBRARY</text>
+    <rect x="8" y="74" width="80" height="46" fill="#475569" rx="4"/>
+    <text x="48" y="101" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">BANK</text>
+    <rect x="108" y="74" width="84" height="46" fill="#ef4444" rx="4"/>
+    <text x="150" y="101" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">HOSPITAL</text>
+    <rect x="212" y="74" width="80" height="46" fill="#d97706" rx="4"/>
+    <text x="252" y="101" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">BAKERY</text>
+    <rect x="8" y="144" width="80" height="48" fill="#6366f1" rx="4"/>
+    <text x="48" y="172" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">HOTEL</text>
+    <rect x="108" y="144" width="84" height="48" fill="#0ea5e9" rx="4"/>
+    <text x="150" y="166" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">SUPER-</text>
+    <text x="150" y="179" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">MARKET</text>
+    <rect x="212" y="144" width="80" height="48" fill="#a855f7" rx="4"/>
+    <text x="252" y="172" font-size="10.5" font-weight="bold" fill="#ffffff" text-anchor="middle">CAFE</text>
+  </svg>`,
+
+  q94_96: `<svg viewBox="0 0 300 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <rect width="300" height="105" fill="#bae6fd"/>
+    <rect y="105" width="300" height="95" fill="#86efac"/>
+    <circle cx="272" cy="24" r="14" fill="#facc15"/>
+    <rect x="18" y="96" width="64" height="14" fill="#92400e" rx="2"/>
+    <rect x="22" y="110" width="56" height="8" fill="#78350f"/>
+    <circle cx="48" cy="78" r="10" fill="#fed7aa"/>
+    <rect x="40" y="88" width="16" height="22" fill="#ec4899" rx="3"/>
+    <rect x="38" y="92" width="14" height="9" fill="#ffffff" stroke="#334155"/>
+    <rect x="34" y="54" width="28" height="13" fill="#ffffff" rx="3" stroke="#64748b"/>
+    <text x="48" y="64" font-size="8" font-weight="bold" fill="#0f172a" text-anchor="middle">Lily</text>
+    <circle cx="116" cy="94" r="9" fill="none" stroke="#334155" stroke-width="2"/>
+    <circle cx="144" cy="94" r="9" fill="none" stroke="#334155" stroke-width="2"/>
+    <line x1="116" y1="94" x2="132" y2="82" stroke="#334155" stroke-width="2"/>
+    <line x1="132" y1="82" x2="144" y2="94" stroke="#334155" stroke-width="2"/>
+    <circle cx="130" cy="64" r="9" fill="#fed7aa"/>
+    <rect x="122" y="73" width="14" height="16" fill="#0284c7" rx="3"/>
+    <rect x="115" y="40" width="30" height="13" fill="#ffffff" rx="3" stroke="#64748b"/>
+    <text x="130" y="50" font-size="8" font-weight="bold" fill="#0f172a" text-anchor="middle">Tom</text>
+    <rect x="208" y="72" width="22" height="72" fill="#78350f"/>
+    <circle cx="218" cy="52" r="36" fill="#16a34a"/>
+    <circle cx="218" cy="48" r="9" fill="#fed7aa"/>
+    <rect x="210" y="57" width="16" height="15" fill="#f59e0b" rx="3"/>
+    <rect x="202" y="24" width="32" height="12" fill="#ffffff" rx="3" stroke="#64748b"/>
+    <text x="218" y="33" font-size="7.5" font-weight="bold" fill="#0f172a" text-anchor="middle">Mike</text>
+    <circle cx="236" cy="96" r="8" fill="#fed7aa"/>
+    <rect x="230" y="104" width="10" height="18" fill="#a855f7" rx="2"/>
+    <rect x="242" y="88" width="32" height="13" fill="#ffffff" rx="3" stroke="#64748b"/>
+    <text x="258" y="98" font-size="8" font-weight="bold" fill="#0f172a" text-anchor="middle">Lucy</text>
+    <circle cx="48" cy="146" r="10" fill="#fed7aa"/>
+    <rect x="38" y="156" width="20" height="24" fill="#3b82f6" rx="4"/>
+    <text x="48" y="132" font-size="8" font-weight="bold" fill="#0f172a" text-anchor="middle">Derek</text>
+    <circle cx="132" cy="138" r="9" fill="#fed7aa"/>
+    <rect x="124" y="147" width="16" height="22" fill="#f97316" rx="3"/>
+    <text x="132" y="124" font-size="8" font-weight="bold" fill="#0f172a" text-anchor="middle">Ben</text>
+    <ellipse cx="242" cy="176" rx="48" ry="18" fill="#38bdf8"/>
+    <circle cx="230" cy="170" r="6" fill="#ffffff"/>
+    <circle cx="256" cy="178" r="6" fill="#ffffff"/>
+  </svg>`,
+
+  q97_100: `<svg viewBox="0 0 300 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <rect width="300" height="200" fill="#1e293b"/>
+    <text x="150" y="18" font-size="11" font-weight="bold" fill="#facc15" text-anchor="middle">HAPPY KIDS CINEMA - MOVIE SCHEDULE</text>
+    <rect x="6" y="26" width="288" height="148" fill="#ffffff" rx="3"/>
+    <rect x="6" y="26" width="288" height="20" fill="#334155"/>
+    <text x="39" y="39" font-size="7" font-weight="bold" fill="#f8fafc" text-anchor="middle">MOVIE</text>
+    <text x="89" y="39" font-size="6.5" font-weight="bold" fill="#f8fafc" text-anchor="middle">MON</text>
+    <text x="124" y="39" font-size="6.5" font-weight="bold" fill="#f8fafc" text-anchor="middle">TUE</text>
+    <text x="159" y="39" font-size="6.5" font-weight="bold" fill="#f8fafc" text-anchor="middle">WED</text>
+    <text x="194" y="39" font-size="6.5" font-weight="bold" fill="#f8fafc" text-anchor="middle">THU</text>
+    <text x="229" y="39" font-size="6.5" font-weight="bold" fill="#f8fafc" text-anchor="middle">FRI</text>
+    <text x="269" y="39" font-size="6.5" font-weight="bold" fill="#facc15" text-anchor="middle">WKND</text>
+    <line x1="6" y1="71" x2="294" y2="71" stroke="#cbd5e1"/>
+    <line x1="6" y1="96" x2="294" y2="96" stroke="#cbd5e1"/>
+    <line x1="6" y1="121" x2="294" y2="121" stroke="#cbd5e1"/>
+    <line x1="6" y1="146" x2="294" y2="146" stroke="#cbd5e1"/>
+    <text x="39" y="57" font-size="6.2" font-weight="bold" fill="#0f172a" text-anchor="middle">Space Adventure</text>
+    <text x="89" y="56" font-size="6" fill="#0f172a" text-anchor="middle">10:00 AM</text><text x="89" y="65" font-size="6" fill="#0f172a" text-anchor="middle">2:00 PM</text>
+    <text x="124" y="60" font-size="7" fill="#64748b" text-anchor="middle">-</text>
+    <text x="159" y="56" font-size="6" fill="#0f172a" text-anchor="middle">10:00 AM</text><text x="159" y="65" font-size="6" fill="#0f172a" text-anchor="middle">2:00 PM</text>
+    <text x="194" y="60" font-size="7" fill="#64748b" text-anchor="middle">-</text>
+    <text x="229" y="56" font-size="6" fill="#0f172a" text-anchor="middle">10:00 AM</text><text x="229" y="65" font-size="6" fill="#0f172a" text-anchor="middle">2:00 PM</text>
+    <text x="269" y="54" font-size="5.5" fill="#0f172a" text-anchor="middle">10:00 AM</text><text x="269" y="61" font-size="5.5" fill="#0f172a" text-anchor="middle">1:00 PM</text><text x="269" y="68" font-size="5.5" fill="#0f172a" text-anchor="middle">4:00 PM</text>
+    <text x="39" y="85" font-size="6.2" font-weight="bold" fill="#0f172a" text-anchor="middle">The Lion Kingdom</text>
+    <text x="89" y="85" font-size="7" fill="#64748b" text-anchor="middle">-</text>
+    <text x="124" y="81" font-size="6" fill="#0f172a" text-anchor="middle">11:30 AM</text><text x="124" y="90" font-size="6" fill="#0f172a" text-anchor="middle">3:30 PM</text>
+    <text x="159" y="85" font-size="7" fill="#64748b" text-anchor="middle">-</text>
+    <text x="194" y="81" font-size="6" fill="#0f172a" text-anchor="middle">11:30 AM</text><text x="194" y="90" font-size="6" fill="#0f172a" text-anchor="middle">3:30 PM</text>
+    <text x="229" y="85" font-size="7" fill="#64748b" text-anchor="middle">-</text>
+    <text x="269" y="79" font-size="5.5" fill="#0f172a" text-anchor="middle">11:30 AM</text><text x="269" y="86" font-size="5.5" fill="#0f172a" text-anchor="middle">2:30 PM</text><text x="269" y="93" font-size="5.5" fill="#0f172a" text-anchor="middle">5:30 PM</text>
+    <text x="39" y="110" font-size="6.2" font-weight="bold" fill="#0284c7" text-anchor="middle">Fairy Tale Friends</text>
+    <text x="89" y="110" font-size="6" font-weight="bold" fill="#0284c7" text-anchor="middle">1:30 PM</text>
+    <text x="124" y="110" font-size="7" fill="#64748b" text-anchor="middle">-</text>
+    <text x="159" y="110" font-size="6" fill="#0f172a" text-anchor="middle">1:30 PM</text>
+    <text x="194" y="110" font-size="7" fill="#64748b" text-anchor="middle">-</text>
+    <text x="229" y="110" font-size="6" fill="#0f172a" text-anchor="middle">1:30 PM</text>
+    <text x="269" y="106" font-size="5.8" fill="#0f172a" text-anchor="middle">12:30 PM</text><text x="269" y="115" font-size="5.8" fill="#0f172a" text-anchor="middle">3:30 PM</text>
+    <text x="39" y="135" font-size="6.2" font-weight="bold" fill="#b45309" text-anchor="middle">Pirate Island</text>
+    <text x="89" y="135" font-size="6" fill="#0f172a" text-anchor="middle">3:30 PM</text>
+    <text x="124" y="135" font-size="6" fill="#0f172a" text-anchor="middle">1:30 PM</text>
+    <text x="159" y="135" font-size="6" fill="#0f172a" text-anchor="middle">3:30 PM</text>
+    <text x="194" y="135" font-size="6" fill="#0f172a" text-anchor="middle">1:30 PM</text>
+    <text x="229" y="135" font-size="6" fill="#0f172a" text-anchor="middle">3:30 PM</text>
+    <text x="269" y="129" font-size="5.5" font-weight="bold" fill="#b45309" text-anchor="middle">11:00 AM</text><text x="269" y="136" font-size="5.5" font-weight="bold" fill="#b45309" text-anchor="middle">2:00 PM</text><text x="269" y="143" font-size="5.5" font-weight="bold" fill="#b45309" text-anchor="middle">5:00 PM</text>
+    <text x="39" y="161" font-size="6.2" font-weight="bold" fill="#15803d" text-anchor="middle">Robot Rescue</text>
+    <text x="89" y="161" font-size="7" fill="#64748b" text-anchor="middle">-</text>
+    <text x="124" y="157" font-size="6" font-weight="bold" fill="#15803d" text-anchor="middle">10:00 AM</text><text x="124" y="166" font-size="6" font-weight="bold" fill="#15803d" text-anchor="middle">2:00 PM</text>
+    <text x="159" y="161" font-size="7" fill="#64748b" text-anchor="middle">-</text>
+    <text x="194" y="157" font-size="6" font-weight="bold" fill="#15803d" text-anchor="middle">10:00 AM</text><text x="194" y="166" font-size="6" font-weight="bold" fill="#15803d" text-anchor="middle">2:00 PM</text>
+    <text x="229" y="161" font-size="7" fill="#64748b" text-anchor="middle">-</text>
+    <text x="269" y="155" font-size="5.5" fill="#0f172a" text-anchor="middle">10:30 AM</text><text x="269" y="162" font-size="5.5" fill="#0f172a" text-anchor="middle">1:30 PM</text><text x="269" y="169" font-size="5.5" fill="#0f172a" text-anchor="middle">4:30 PM</text>
+    <text x="150" y="189" font-size="6.5" fill="#e2e8f0" text-anchor="middle">Tickets at the counter • Arrive 10 mins before movie starts</text>
   </svg>`
 };

@@ -303,6 +303,26 @@ let currentReadingStage = "all";
 let audioTimer = null;
 let autoNextTimer = null;
 
+// 單字總複習狀態
+let currentVocabCategory = "all";
+let vocabSearchQuery = "";
+let hideVocabMeaning = false;
+
+const VOCAB_CATEGORY_LABELS = {
+  all: "全部顯示",
+  house: "家具物品",
+  food: "飲食餐具",
+  action: "動作動詞",
+  sports: "運動項目",
+  hobby: "樂器娛樂",
+  places: "建築地點",
+  school: "學校課業",
+  people: "人物親屬",
+  adjectives: "形容詞天氣",
+  time: "時間頻率",
+  position: "空間位置"
+};
+
 let currentQuestions = [];
 let currentIdx = 0;
 let correctCount = 0;
@@ -695,6 +715,14 @@ function formatReadingPassageHtml(text) {
   return text.replace(/(__\d+\.__)/g, '<span class="reading-blank-highlight">$1</span>');
 }
 
+function hideAllScreens() {
+  const ids = ["start-screen", "result-screen", "analysis-screen", "guide-screen", "quiz-active-area", "vocab-review-screen"];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "none";
+  });
+}
+
 function checkAnswer(selectedIdx, targetBtn, correctIdx) {
   if (isPaused || isAnswering || isPreviewPhase) return;
   isAnswering = true;
@@ -906,11 +934,8 @@ function setupStartScreen() {
   stopQuestionTimer();
   comboStreak = 0;
   updateComboBanner();
+  hideAllScreens();
   document.getElementById("start-screen").style.display = "flex";
-  document.getElementById("result-screen").style.display = "none";
-  document.getElementById("analysis-screen").style.display = "none";
-  document.getElementById("guide-screen").style.display = "none";
-  document.getElementById("quiz-active-area").style.display = "none";
 
   const titleElem = document.getElementById("start-title");
   const descElem = document.getElementById("start-desc");
@@ -925,18 +950,19 @@ function setupStartScreen() {
     if (currentListeningStage === "p1") {
       titleElem.textContent = "🎯 Practice 1 聽力全真模擬測驗 (50題)";
       descElem.textContent = "選項順序與原卷不同，Part 1 附中文畫面描述，Part 3/4 對話依原卷念兩遍，點擊重聽可再聽完整內容。";
-    } else if (currentListeningStage === "p2") {
-      titleElem.textContent = "🎯 Practice 2 聽力全真模擬測驗 (50題)";
-      descElem.textContent = "收錄 Practice TEST 2 完整 50 題與專屬錯因診斷，選項順序已錯排打亂，點擊重聽可再聽完整內容。";
     }
   } else if (currentModule === "reading") {
     const p2Min = Math.round(READING_PART2_TIME / 60);
     const p3Min = Math.round(READING_PART3_TIME / 60);
     const stageLabels = {
-      all: ["📘 閱讀全真模擬測驗 (Q51~100 共 50題)", `Part 1 限時 ${READING_PART1_TIME} 秒，Part 2 限時 ${p2Min} 分鐘，Part 3 限時 ${p3Min} 分鐘；選項順序已打亂，答錯立即顯示錯誤原因！`],
-      part1: ["📘 Reading Part 1：句子填空 (15題)", `測試基本時態、介系詞、代名詞與疑問詞，每題限時 ${READING_PART1_TIME} 秒！`],
-      part2: ["📘 Reading Part 2：短文克漏字填空 (20題)", `閱讀 4 篇生活短文並選出最適合的空格字詞，每題限時 ${p2Min} 分鐘！`],
-      part3: ["📘 Reading Part 3：圖表與文章閱讀理解 (15題)", `包含家庭生活短文、電影海報、臥室擺設圖與浴室告示判讀，每題限時 ${p3Min} 分鐘！`]
+      all: ["📘 Practice 1 閱讀全真模擬 (Q51~100 共 50題)", `Part 1 限時 ${READING_PART1_TIME} 秒，Part 2 限時 ${p2Min} 分鐘，Part 3 限時 ${p3Min} 分鐘；選項順序已打亂，答錯立即顯示錯誤原因！`],
+      part1: ["📘 Practice 1 Part 1：句子填空 (15題)", `測試基本時態、介系詞、代名詞與疑問詞，每題限時 ${READING_PART1_TIME} 秒！`],
+      part2: ["📘 Practice 1 Part 2：短文填空 (20題)", `閱讀 4 篇生活短文並選出最適合的空格字詞，每題限時 ${p2Min} 分鐘！`],
+      part3: ["📘 Practice 1 Part 3：閱讀理解 (15題)", `包含家庭生活短文、電影海報、臥室擺設圖與浴室告示判讀，每題限時 ${p3Min} 分鐘！`],
+      r2_all: ["📗 Practice 2 閱讀全真模擬 (Q51~100 共 50題)", `Part 1 限時 ${READING_PART1_TIME} 秒，Part 2 限時 ${p2Min} 分鐘，Part 3 限時 ${p3Min} 分鐘；選項順序已打亂，答錯立即顯示錯誤原因！`],
+      r2_part1: ["📗 Practice 2 Part 1：句子填空 (15題)", `測試基本時態、介系詞、代名詞與疑問詞，每題限時 ${READING_PART1_TIME} 秒！`],
+      r2_part2: ["📗 Practice 2 Part 2：短文填空 (20題)", `閱讀 4 篇生活短文並選出最適合的空格字詞，每題限時 ${p2Min} 分鐘！`],
+      r2_part3: ["📗 Practice 2 Part 3：閱讀理解 (15題)", `包含週六家庭生活短文、街道地圖、公園情境圖與電影時刻表，每題限時 ${p3Min} 分鐘！`]
     };
     const info = stageLabels[currentReadingStage] || stageLabels.all;
     titleElem.textContent = info[0];
@@ -944,16 +970,150 @@ function setupStartScreen() {
   }
 }
 
+// ===== 單字總複習專區 =====
+function renderVocabCategoryButtons() {
+  const container = document.getElementById("vocab-cat-filters");
+  if (!container) return;
+  const pool = Array.isArray(window.bLevelVocabMasterPool) ? window.bLevelVocabMasterPool : [];
+  const counts = { all: pool.length };
+  pool.forEach(item => {
+    counts[item.category] = (counts[item.category] || 0) + 1;
+  });
+
+  container.innerHTML = "";
+  Object.keys(VOCAB_CATEGORY_LABELS).forEach(cat => {
+    if (cat !== "all" && !counts[cat]) return;
+    const btn = document.createElement("button");
+    btn.className = "vocab-cat-btn" + (currentVocabCategory === cat ? " active" : "");
+    btn.textContent = `${VOCAB_CATEGORY_LABELS[cat]} (${counts[cat] || 0})`;
+    btn.onclick = () => setVocabReviewCategory(cat, btn);
+    container.appendChild(btn);
+  });
+}
+
+function setVocabReviewCategory(cat) {
+  currentVocabCategory = cat;
+  renderVocabCategoryButtons();
+  renderVocabReviewTable();
+}
+
+function onVocabSearchInput(val) {
+  vocabSearchQuery = (val || "").trim().toLowerCase();
+  renderVocabReviewTable();
+}
+
+function toggleHideVocabMeaning() {
+  hideVocabMeaning = !hideVocabMeaning;
+  const btn = document.getElementById("toggle-meaning-btn");
+  if (btn) {
+    btn.classList.toggle("active", hideVocabMeaning);
+    btn.textContent = hideVocabMeaning ? "👀 顯示全部中文" : "🙈 隱藏中文 (自測模式)";
+  }
+  renderVocabReviewTable();
+}
+
+function revealSingleVocabMeaning(cell) {
+  if (cell && cell.classList.contains("hidden-meaning")) {
+    cell.classList.remove("hidden-meaning");
+  }
+}
+
+function renderVocabReviewTable() {
+  const pool = Array.isArray(window.bLevelVocabMasterPool) ? window.bLevelVocabMasterPool : [];
+  const tbody = document.getElementById("vocab-review-tbody");
+  const countElem = document.getElementById("vocab-review-count");
+  const totalBadge = document.getElementById("vocab-total-badge");
+  if (totalBadge) totalBadge.textContent = pool.length;
+  if (!tbody) return;
+
+  const filtered = pool.filter(item => {
+    const matchCat = (currentVocabCategory === "all") || (item.category === currentVocabCategory);
+    if (!matchCat) return false;
+    if (!vocabSearchQuery) return true;
+    return item.word.toLowerCase().includes(vocabSearchQuery) || item.meaning.toLowerCase().includes(vocabSearchQuery);
+  });
+
+  if (countElem) {
+    countElem.textContent = `顯示 ${filtered.length} / ${pool.length} 字`;
+  }
+
+  tbody.innerHTML = "";
+  if (filtered.length === 0) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td colspan="4" style="text-align:center; padding: 20px; color: #64748b;">找不到符合條件的單字</td>`;
+    tbody.appendChild(tr);
+    return;
+  }
+
+  filtered.forEach((item, idx) => {
+    const tr = document.createElement("tr");
+    const catLabel = VOCAB_CATEGORY_LABELS[item.category] || item.category;
+
+    const tdIdx = document.createElement("td");
+    tdIdx.className = "vocab-idx-cell";
+    tdIdx.textContent = idx + 1;
+
+    const tdWord = document.createElement("td");
+    const wordSpan = document.createElement("span");
+    wordSpan.className = "vocab-word-main";
+    wordSpan.textContent = item.word;
+    const kkSpan = document.createElement("span");
+    kkSpan.className = "vocab-kk-sub";
+    kkSpan.textContent = item.kk || "";
+    const br = document.createElement("br");
+    const catSpan = document.createElement("span");
+    catSpan.className = "vocab-cat-tag";
+    catSpan.textContent = catLabel;
+    tdWord.appendChild(wordSpan);
+    tdWord.appendChild(kkSpan);
+    tdWord.appendChild(br);
+    tdWord.appendChild(catSpan);
+
+    const tdMeaning = document.createElement("td");
+    tdMeaning.className = "vocab-meaning-cell" + (hideVocabMeaning ? " hidden-meaning" : "");
+    tdMeaning.textContent = item.meaning;
+    tdMeaning.onclick = () => revealSingleVocabMeaning(tdMeaning);
+
+    const tdPlay = document.createElement("td");
+    tdPlay.style.textAlign = "center";
+    const playBtn = document.createElement("button");
+    playBtn.className = "vocab-play-btn";
+    playBtn.textContent = "🔊 念";
+    playBtn.onclick = () => {
+      getAudioContext();
+      playSpeech(item.word);
+    };
+    tdPlay.appendChild(playBtn);
+
+    tr.appendChild(tdIdx);
+    tr.appendChild(tdWord);
+    tr.appendChild(tdMeaning);
+    tr.appendChild(tdPlay);
+    tbody.appendChild(tr);
+  });
+}
+
+function renderVocabReviewScreen() {
+  isQuizActive = false;
+  isAudioPlayingPhase = false;
+  stopAllAudio();
+  cancelAutoNextTimer();
+  stopQuestionTimer();
+  hideAllScreens();
+  const screen = document.getElementById("vocab-review-screen");
+  if (screen) screen.style.display = "flex";
+  renderVocabCategoryButtons();
+  renderVocabReviewTable();
+}
+// ==========================
+
 function renderGuideScreen() {
   isQuizActive = false;
   isAudioPlayingPhase = false;
   stopAllAudio();
   cancelAutoNextTimer();
   stopQuestionTimer();
-  document.getElementById("start-screen").style.display = "none";
-  document.getElementById("result-screen").style.display = "none";
-  document.getElementById("analysis-screen").style.display = "none";
-  document.getElementById("quiz-active-area").style.display = "none";
+  hideAllScreens();
   document.getElementById("guide-screen").style.display = "flex";
 }
 
@@ -963,10 +1123,7 @@ function renderAnalysisScreen() {
   stopAllAudio();
   cancelAutoNextTimer();
   stopQuestionTimer();
-  document.getElementById("start-screen").style.display = "none";
-  document.getElementById("result-screen").style.display = "none";
-  document.getElementById("guide-screen").style.display = "none";
-  document.getElementById("quiz-active-area").style.display = "none";
+  hideAllScreens();
   document.getElementById("analysis-screen").style.display = "flex";
 
   const list = getMistakes();
@@ -1030,8 +1187,7 @@ function startMistakeReviewQuiz() {
   updateComboBanner();
   cancelAutoNextTimer();
   sessionSentMistakes.clear();
-  document.getElementById("analysis-screen").style.display = "none";
-  document.getElementById("result-screen").style.display = "none";
+  hideAllScreens();
   document.getElementById("quiz-active-area").style.display = "block";
 
   const reviewTargets = shuffleArray(list).slice(0, 20);
@@ -1115,10 +1271,7 @@ function startCurrentQuiz() {
   cancelAutoNextTimer();
   sessionSentMistakes.clear();
 
-  document.getElementById("start-screen").style.display = "none";
-  document.getElementById("result-screen").style.display = "none";
-  document.getElementById("analysis-screen").style.display = "none";
-  document.getElementById("guide-screen").style.display = "none";
+  hideAllScreens();
   document.getElementById("quiz-active-area").style.display = "block";
 
   let source = [];
@@ -1144,18 +1297,17 @@ function startCurrentQuiz() {
     if (currentListeningStage === "p1") {
       source = (typeof buildDynamicMockP1 === 'function') ? buildDynamicMockP1() : ((typeof rawMockP1 !== 'undefined') ? rawMockP1 : []);
       shouldShuffleQuestions = false;
-    } else if (currentListeningStage === "p2") {
-      source = (typeof buildDynamicMockP2 === 'function') ? buildDynamicMockP2() : ((typeof rawMockP2 !== 'undefined') ? rawMockP2 : []);
-      shouldShuffleQuestions = false;
     }
   } else if (currentModule === "reading") {
-    if (typeof buildDynamicReadingTest === 'function') {
+    if (currentReadingStage.startsWith("r2_")) {
+      const subStage = currentReadingStage.replace("r2_", "");
+      source = (typeof buildDynamicReadingTest2 === 'function') ? buildDynamicReadingTest2(subStage) : [];
+    } else if (typeof buildDynamicReadingTest === 'function') {
       source = buildDynamicReadingTest(currentReadingStage);
-      shouldShuffleQuestions = false;
     } else if (typeof rawReadingTest !== 'undefined') {
       source = rawReadingTest;
-      shouldShuffleQuestions = false;
     }
+    shouldShuffleQuestions = false;
   }
 
   if (!source || source.length === 0) {
@@ -1190,10 +1342,7 @@ function selectMainModule(mod) {
   const audioControls = document.getElementById("audio-ctrl-group");
   const listenHint = document.getElementById("listen-hint");
 
-  document.getElementById("quiz-active-area").style.display = "none";
-  document.getElementById("result-screen").style.display = "none";
-  document.getElementById("analysis-screen").style.display = "none";
-  document.getElementById("guide-screen").style.display = "none";
+  hideAllScreens();
   document.getElementById("start-screen").style.display = "flex";
 
   if (mod === "vocab") {
@@ -1203,7 +1352,7 @@ function selectMainModule(mod) {
     if (readingNav) readingNav.style.display = "none";
     audioControls.style.display = "flex";
     listenHint.textContent = "🔊 進入題目自動發音，也可手動點擊：";
-    setupStartScreen();
+    switchVocabStage(currentVocabStage || "b_level");
   } else if (mod === "grammar") {
     tabBtns[1].classList.add("active");
     vocabNav.style.display = "none";
@@ -1242,7 +1391,15 @@ function switchVocabStage(stage) {
   cancelAutoNextTimer();
   stopQuestionTimer();
   currentVocabStage = stage;
-  setupStartScreen();
+  const subBtns = document.querySelectorAll("#vocab-subnav .sub-btn");
+  subBtns.forEach(b => b.classList.remove("active"));
+  if (stage === 'review') {
+    if (subBtns[1]) subBtns[1].classList.add("active");
+    renderVocabReviewScreen();
+  } else {
+    if (subBtns[0]) subBtns[0].classList.add("active");
+    setupStartScreen();
+  }
 }
 
 function switchListeningStage(stage) {
@@ -1258,9 +1415,6 @@ function switchListeningStage(stage) {
   } else if (stage === 'p1') {
     if (subBtns[1]) subBtns[1].classList.add("active");
     setupStartScreen();
-  } else if (stage === 'p2') {
-    if (subBtns[2]) subBtns[2].classList.add("active");
-    setupStartScreen();
   }
 }
 
@@ -1271,7 +1425,7 @@ function switchReadingStage(stage) {
   currentReadingStage = stage;
   const subBtns = document.querySelectorAll("#reading-subnav .sub-btn");
   subBtns.forEach(b => b.classList.remove("active"));
-  const idx = ['all', 'part1', 'part2', 'part3'].indexOf(stage);
+  const idx = ['all', 'part1', 'part2', 'part3', 'r2_all', 'r2_part1', 'r2_part2', 'r2_part3'].indexOf(stage);
   if (idx >= 0 && subBtns[idx]) subBtns[idx].classList.add("active");
   setupStartScreen();
 }

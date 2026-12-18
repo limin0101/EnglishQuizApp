@@ -37,25 +37,56 @@
 
     <div class="sub-nav" id="vocab-subnav">
       <button class="sub-btn active" onclick="switchVocabStageSafe('b_level')">⭐ B級綜合測驗 (25題)</button>
+      <button class="sub-btn" onclick="switchVocabStageSafe('review')">📚 單字總複習 (206字)</button>
     </div>
 
     <div class="sub-nav" id="listening-subnav" style="display: none;">
       <button class="sub-btn active" onclick="switchListeningStageSafe('guide')">💡 考點精華卡片 (純複習)</button>
       <button class="sub-btn" onclick="switchListeningStageSafe('p1')">Practice 1 模擬測驗 (50題)</button>
-      <button class="sub-btn" onclick="switchListeningStageSafe('p2')">Practice 2 模擬測驗 (50題)</button>
     </div>
 
     <div class="sub-nav" id="reading-subnav" style="display: none;">
-      <button class="sub-btn active" onclick="switchReadingStageSafe('all')">📘 閱讀全真模擬 (50題)</button>
-      <button class="sub-btn" onclick="switchReadingStageSafe('part1')">Part 1 句子填空 (15題)</button>
-      <button class="sub-btn" onclick="switchReadingStageSafe('part2')">Part 2 短文填空 (20題)</button>
-      <button class="sub-btn" onclick="switchReadingStageSafe('part3')">Part 3 閱讀理解 (15題)</button>
+      <button class="sub-btn active" onclick="switchReadingStageSafe('all')">📘 P1 全真模擬 (50題)</button>
+      <button class="sub-btn" onclick="switchReadingStageSafe('part1')">P1 句子填空 (15題)</button>
+      <button class="sub-btn" onclick="switchReadingStageSafe('part2')">P1 短文填空 (20題)</button>
+      <button class="sub-btn" onclick="switchReadingStageSafe('part3')">P1 閱讀理解 (15題)</button>
+      <button class="sub-btn" onclick="switchReadingStageSafe('r2_all')">📗 P2 全真模擬 (50題)</button>
+      <button class="sub-btn" onclick="switchReadingStageSafe('r2_part1')">P2 句子填空 (15題)</button>
+      <button class="sub-btn" onclick="switchReadingStageSafe('r2_part2')">P2 短文填空 (20題)</button>
+      <button class="sub-btn" onclick="switchReadingStageSafe('r2_part3')">P2 閱讀理解 (15題)</button>
     </div>
 
     <div class="start-screen" id="start-screen">
       <div class="start-title" id="start-title">準備測驗</div>
       <div class="start-desc" id="start-desc">聽力題將先給予 3 秒審題預覽，音訊結束後展開 6 秒倒數。Part 1 附彩色情境圖，答對將自動跳題！</div>
       <button class="start-run-btn" onclick="unlockAudioAndStart()">🚀 開始測驗</button>
+    </div>
+
+    <div class="vocab-review-screen" id="vocab-review-screen" style="display: none;">
+      <div class="start-title">📚 核心單字總複習 (<span id="vocab-total-badge">206</span>字)</div>
+      <div class="start-desc">支援依 11 大分類篩選、搜尋單字、點擊播放發音。開啟「隱藏中文」後點擊單字格子即可單獨偷看解答自測！</div>
+
+      <div class="vocab-review-toolbar">
+        <input type="text" id="vocab-search-input" class="vocab-search-input" placeholder="🔍 搜尋英文或中文..." oninput="onVocabSearchInput(this.value)">
+        <button class="vocab-toggle-btn" id="toggle-meaning-btn" onclick="toggleHideVocabMeaning()">🙈 隱藏中文 (自測模式)</button>
+        <span class="vocab-count-pill" id="vocab-review-count">顯示 206 / 206 字</span>
+      </div>
+
+      <div class="vocab-cat-filters" id="vocab-cat-filters"></div>
+
+      <div class="vocab-table-wrap">
+        <table class="vocab-table">
+          <thead>
+            <tr>
+              <th style="width: 42px;">#</th>
+              <th>英文單字 / KK 音標</th>
+              <th>中文意思</th>
+              <th style="width: 64px;">發音</th>
+            </tr>
+          </thead>
+          <tbody id="vocab-review-tbody"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="guide-screen" id="guide-screen">
