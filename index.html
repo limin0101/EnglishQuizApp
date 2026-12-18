@@ -40,6 +40,11 @@
       <button class="sub-btn" onclick="switchVocabStageSafe('review')">📚 單字總複習 (206字)</button>
     </div>
 
+    <div class="sub-nav" id="grammar-subnav" style="display: none;">
+      <button class="sub-btn active" onclick="switchGrammarStageSafe('quiz')">📖 重點文法測驗 (38大考點)</button>
+      <button class="sub-btn" onclick="switchGrammarStageSafe('review')">📘 文法規則總複習 (38條)</button>
+    </div>
+
     <div class="sub-nav" id="listening-subnav" style="display: none;">
       <button class="sub-btn active" onclick="switchListeningStageSafe('guide')">💡 考點精華卡片 (純複習)</button>
       <button class="sub-btn" onclick="switchListeningStageSafe('p1')">Practice 1 模擬測驗 (50題)</button>
@@ -87,6 +92,17 @@
           <tbody id="vocab-review-tbody"></tbody>
         </table>
       </div>
+    </div>
+
+    <div class="grammar-review-screen" id="grammar-review-screen" style="display: none;">
+      <div class="start-title">📘 重點文法規則總複習 (38大考點)</div>
+      <div class="start-desc">涵蓋 B 級檢定與閱讀測驗 P1 &amp; P2 全部 38 個核心文法規則。支援依分類篩選、關鍵字搜尋與點擊例句播放發音！</div>
+      <div class="vocab-review-toolbar">
+        <input type="text" id="grammar-search-input" class="vocab-search-input" placeholder="🔍 搜尋文法關鍵字或例句..." oninput="onGrammarSearchInput(this.value)">
+        <span class="vocab-count-pill" id="grammar-review-count">顯示 38 / 38 條</span>
+      </div>
+      <div class="vocab-cat-filters" id="grammar-cat-filters"></div>
+      <div class="guide-card-list" id="grammar-rules-container" style="max-height: 460px;"></div>
     </div>
 
     <div class="guide-screen" id="guide-screen">

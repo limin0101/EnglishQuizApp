@@ -237,7 +237,7 @@ h1 { color: #2c3e50; font-size: 22px; margin-bottom: 6px; }
   box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
 }
 
-.start-screen, .result-screen, .analysis-screen, .guide-screen, .vocab-review-screen {
+.start-screen, .result-screen, .analysis-screen, .guide-screen, .vocab-review-screen, .grammar-review-screen {
   background: #f8fafc;
   border: 2px dashed #cbd5e1;
   border-radius: 12px;
@@ -248,7 +248,7 @@ h1 { color: #2c3e50; font-size: 22px; margin-bottom: 6px; }
   align-items: center;
   gap: 14px;
 }
-.result-screen, .analysis-screen, .guide-screen, .vocab-review-screen {
+.result-screen, .analysis-screen, .guide-screen, .vocab-review-screen, .grammar-review-screen {
   display: none;
 }
 .start-title { font-size: 20px; font-weight: bold; color: #1e293b; }
@@ -826,4 +826,46 @@ button.wrong { background: #fee2e2 !important; border-color: #ef4444 !important;
 }
 .vocab-play-btn:hover {
   background: #f97316;
+}
+
+.grammar-review-screen {
+  display: none;
+  background: #f8fafc;
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 24px 16px;
+  margin-bottom: 10px;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.grammar-rule-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 5px solid #0284c7;
+  border-radius: 10px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+  text-align: left;
+}
+.grammar-rule-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.grammar-rule-title {
+  font-size: 15px;
+  font-weight: bold;
+  color: #1e293b;
+}
+.grammar-cat-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: #0369a1;
+  background: #e0f2fe;
+  padding: 2px 8px;
+  border-radius: 10px;
 }

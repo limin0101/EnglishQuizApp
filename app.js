@@ -716,7 +716,7 @@ function formatReadingPassageHtml(text) {
 }
 
 function hideAllScreens() {
-  const ids = ["start-screen", "result-screen", "analysis-screen", "guide-screen", "quiz-active-area", "vocab-review-screen"];
+  const ids = ["start-screen", "result-screen", "analysis-screen", "guide-screen", "quiz-active-area", "vocab-review-screen", "grammar-review-screen"];
   ids.forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
@@ -944,7 +944,7 @@ function setupStartScreen() {
     titleElem.textContent = "⭐ 核心單字：B 級綜合測驗 (25題)";
     descElem.textContent = "從官方核心字彙庫隨機出題 25 題（含聽音選字與看字選義）。發音結束後展開 6 秒倒數，答對將自動跳題！";
   } else if (currentModule === "grammar") {
-    titleElem.textContent = "📖 重點文法測驗 (30大考點不重複抽題)";
+    titleElem.textContent = "📖 重點文法測驗 (38大考點不重複抽題)";
     descElem.textContent = "涵蓋時間介系詞、進行式、存在句與助動詞。具備選項專屬盲點診斷功能，每題限時 15 秒！";
   } else if (currentModule === "listening") {
     if (currentListeningStage === "p1") {
@@ -1337,6 +1337,7 @@ function selectMainModule(mod) {
   tabBtns.forEach(b => b.classList.remove("active"));
 
   const vocabNav = document.getElementById("vocab-subnav");
+  const grammarNav = document.getElementById("grammar-subnav");
   const listenNav = document.getElementById("listening-subnav");
   const readingNav = document.getElementById("reading-subnav");
   const audioControls = document.getElementById("audio-ctrl-group");
@@ -1345,6 +1346,7 @@ function selectMainModule(mod) {
   hideAllScreens();
   document.getElementById("start-screen").style.display = "flex";
 
+  if (grammarNav) grammarNav.style.display = "none";
   if (mod === "vocab") {
     tabBtns[0].classList.add("active");
     vocabNav.style.display = "flex";
@@ -1356,11 +1358,12 @@ function selectMainModule(mod) {
   } else if (mod === "grammar") {
     tabBtns[1].classList.add("active");
     vocabNav.style.display = "none";
+    if (grammarNav) grammarNav.style.display = "flex";
     listenNav.style.display = "none";
     if (readingNav) readingNav.style.display = "none";
     audioControls.style.display = "none";
     listenHint.textContent = "✏️ 請閱讀題目，選出最適當的答案：";
-    setupStartScreen();
+    switchGrammarStage(currentGrammarStage || "quiz");
   } else if (mod === "listening") {
     tabBtns[2].classList.add("active");
     vocabNav.style.display = "none";
@@ -1732,3 +1735,422 @@ function nextQuestion() {
 
 renderGamifyStatus();
 setupStartScreen();
+
+// ===== 重點文法規則總複習 (38大考點) =====
+let currentGrammarStage = "quiz";
+let currentGrammarCategory = "all";
+let grammarSearchQuery = "";
+
+const GRAMMAR_RULES_DATA = [
+  {
+    "tag": 0,
+    "cat": "時間與頻率",
+    "title": "時間介系詞：具體鐘點 (at)",
+    "rule": "具體幾點幾分（如 6:30 a.m.、noon、night）前面一律使用介系詞 at。",
+    "example": "The school bus arrives at 7:15 a.m.",
+    "trap": "on 用於星期/日期，in 用於月份/季節，for 用於一段時間長度。"
+  },
+  {
+    "tag": 1,
+    "cat": "時間與頻率",
+    "title": "時間介系詞：特定星期與早中晚 (on)",
+    "rule": "特定星期或某一天的早晨/下午/晚上（如 Monday morning）一律使用 on。",
+    "example": "We have an English contest on Monday morning.",
+    "trap": "單純寫「在早上」用 in the morning，但加上星期（Monday morning）必須改用 on。"
+  },
+  {
+    "tag": 2,
+    "cat": "時間與頻率",
+    "title": "時間介系詞：月份與季節 (in)",
+    "rule": "較長的時間區間，如月份（January）、季節（summer）、年份前面使用 in。",
+    "example": "Many families love to travel in summer.",
+    "trap": "單純季節用 in，不可用 at 或 on。"
+  },
+  {
+    "tag": 3,
+    "cat": "時態與動詞",
+    "title": "現在進行式：單數主詞 (is + V-ing)",
+    "rule": "出現 Look!、Listen!、now 等提示詞時，表示此時此刻正在發生，單數主詞用 is + V-ing。",
+    "example": "Listen! The baby is crying in the room.",
+    "trap": "不能漏掉 be 動詞（is），也不可與表習慣的現在簡單式混淆。"
+  },
+  {
+    "tag": 4,
+    "cat": "時態與動詞",
+    "title": "現在進行式：複數主詞 (are + V-ing)",
+    "rule": "主詞為複數（The boys、They、A and B）且句尾有 right now / now 時，用 are + V-ing。",
+    "example": "Look over there! The boys are playing basketball right now.",
+    "trap": "不可誤用單數 is，進行式也不可少了 be 動詞。"
+  },
+  {
+    "tag": 5,
+    "cat": "名詞與數量",
+    "title": "不可數名詞數量疑問詞 (How much)",
+    "rule": "sugar、milk、oil、butter、water、money、time 等不可數名詞，詢問數量用 How much。",
+    "example": "How much sugar does Mom need for cooking?",
+    "trap": "不可用 How many 詢問不可數名詞。"
+  },
+  {
+    "tag": 6,
+    "cat": "名詞與數量",
+    "title": "可數名詞數量疑問詞 (How many)",
+    "rule": "pillows、cookies、tables、rooms 等可數名詞複數，詢問數量用 How many。",
+    "example": "How many cookies can you see on the table?",
+    "trap": "How many 後面要接可數複數名詞，不可用 How much。"
+  },
+  {
+    "tag": 7,
+    "cat": "助動詞與情態",
+    "title": "助動詞問句：還原原形 (Does ... V)",
+    "rule": "問句開頭已有助動詞 Does（承擔三單變化）時，後方主要動詞必須還原為原形動詞。",
+    "example": "Does Susan study hard every day after school?",
+    "trap": "不可再把動詞加 s 或改為過去式。"
+  },
+  {
+    "tag": 8,
+    "cat": "時態與動詞",
+    "title": "現在簡單式：三單動詞加 s/es",
+    "rule": "主詞為第三人稱單數（He/She/It/單數人名），且有 always / every day 等習慣字詞時，動詞字尾加 s 或 es。",
+    "example": "Henry always plays basketball on weekends.",
+    "trap": "不可漏掉字尾 s/es，也不可在沒有 be 動詞時單獨使用 V-ing。"
+  },
+  {
+    "tag": 9,
+    "cat": "時間與頻率",
+    "title": "頻率副詞語意與位置",
+    "rule": "頻率高低：always(100%) > usually(80%) > often(60%) > sometimes(40%) > rarely(10%) > never(0%)。位置通常在 be 動詞之後、一般動詞之前。",
+    "example": "Tina is polite. She is never rude to teachers.",
+    "trap": "rarely 代表「極少但有發生」，never 代表「完全沒有（0%）」。"
+  },
+  {
+    "tag": 10,
+    "cat": "介系詞與片語",
+    "title": "空間介系詞：兩者之間 (between A and B)",
+    "rule": "表示位於兩個建築物或物品的正中間，固定使用 between A and B。",
+    "example": "The bank is between the library and the park.",
+    "trap": "next to / beside / behind 只接單一地點，不搭配 ... and ...。"
+  },
+  {
+    "tag": 11,
+    "cat": "句型與連接詞",
+    "title": "否定祈使句：Don't + 原形動詞",
+    "rule": "勸阻或禁止別人做某事，句首使用 Don't + 原形動詞。",
+    "example": "Don't run in the hallway! It is very dangerous.",
+    "trap": "祈使句對象是 you，不可用 Doesn't 或直接用 Not 開頭。"
+  },
+  {
+    "tag": 12,
+    "cat": "疑問詞與簡答",
+    "title": "疑問詞：詢問所有權 (Whose)",
+    "rule": "詢問物品「是誰的」，使用 Whose + 名詞；答句常搭配 belongs to 或所有格。",
+    "example": "Whose pillow is this on the sofa?",
+    "trap": "Who 問「誰」，後面不能直接修飾名詞。"
+  },
+  {
+    "tag": 13,
+    "cat": "助動詞與情態",
+    "title": "情態助動詞：can 後接原形動詞",
+    "rule": "助動詞 can / cannot (can't) 後方動詞一律使用原形，不論主詞是否為第三人稱單數。",
+    "example": "Frank can play the guitar very well.",
+    "trap": "can 後面絕對不能加 s、ing 或過去式。"
+  },
+  {
+    "tag": 14,
+    "cat": "助動詞與情態",
+    "title": "義務情態：三單 have to 變化 (has to)",
+    "rule": "表示「必須」，第三人稱單數主詞（he/she/it/單數人名）需將 have to 改為 has to + 原形動詞。",
+    "example": "Susan has to finish her homework before dinner.",
+    "trap": "不可誤用 have to，也不能改為進行式 is having。"
+  },
+  {
+    "tag": 15,
+    "cat": "名詞與數量",
+    "title": "不規則名詞複數變化",
+    "rule": "常見不規則複數：child→children、man→men、woman→women、tooth→teeth、foot→feet。",
+    "example": "There are three children playing in the park.",
+    "trap": "這些字不可直接加 s（如 childs、mans 皆為錯誤）。"
+  },
+  {
+    "tag": 16,
+    "cat": "名詞與數量",
+    "title": "量詞片語：不可數名詞計量",
+    "rule": "不可數名詞（milk、water、shampoo）加上容器量詞時，複數 s 要加在容器名詞上，並加上 of。",
+    "example": "Mom bought two bottles of milk.",
+    "trap": "量詞數量大於 1 時，不可漏掉 s 或 of（bottle of 是錯的）。"
+  },
+  {
+    "tag": 17,
+    "cat": "時態與動詞",
+    "title": "過去簡單式：過去時間副詞",
+    "rule": "句中含有 yesterday、last night、ago 等過去時間副詞時，動詞必須使用過去式。",
+    "example": "Henry cleaned the room yesterday afternoon.",
+    "trap": "不可使用現在式原形或三單加 s。"
+  },
+  {
+    "tag": 18,
+    "cat": "助動詞與情態",
+    "title": "過去式助動詞問句：Did ... 原形動詞",
+    "rule": "問句開頭已有過去式助動詞 Did 時，後方主要動詞必須還原為原形動詞。",
+    "example": "Did you wash dishes last night? Yes, I did.",
+    "trap": "不可在 Did 後面再用過去式動詞。"
+  },
+  {
+    "tag": 19,
+    "cat": "代名詞與所有格",
+    "title": "受格代名詞：置於動詞或介系詞後",
+    "rule": "動詞（help、call、like）或介系詞（to、with）後面必須接「受格」：me、you、him、her、us、them。",
+    "example": "This box is too big. Can you help me?",
+    "trap": "不可把主格（I、he、she、we、they）放在動詞或介系詞後。"
+  },
+  {
+    "tag": 20,
+    "cat": "名詞與數量",
+    "title": "存在句：There is / There are",
+    "rule": "表示「某地方有某物」用 There is（接單數或不可數名詞）/ There are（接複數名詞）；看 be 動詞後第一個名詞決定。",
+    "example": "There is some milk and two apples on the table.",
+    "trap": "不可說成 There have 或 There has。"
+  },
+  {
+    "tag": 21,
+    "cat": "名詞與數量",
+    "title": "否定句與疑問句用 any",
+    "rule": "some 用於肯定句；否定句（not / don't / isn't / aren't）與疑問句通常改用 any。",
+    "example": "There aren't any pictures on the wall.",
+    "trap": "複數或不可數名詞在否定句中不可用 a 或 one，通常也不用 some。"
+  },
+  {
+    "tag": 22,
+    "cat": "句型與連接詞",
+    "title": "連接詞：因果關係 (because)",
+    "rule": "because（因為）後面要接「原因」子句。",
+    "example": "Kathy is thin because she runs every day.",
+    "trap": "so（所以）後面才是接「結果」，兩者方向相反。"
+  },
+  {
+    "tag": 23,
+    "cat": "句型與連接詞",
+    "title": "連接詞：轉折相反 (but)",
+    "rule": "but（但是）用來連接前後意思相反或出乎意料的兩個句子。",
+    "example": "Frank can play the guitar, but he cannot drive a car.",
+    "trap": "前後不是因果關係，不可誤用 so 或 because。"
+  },
+  {
+    "tag": 24,
+    "cat": "介系詞與片語",
+    "title": "授與動詞：給某人某物 (… to someone)",
+    "rule": "give、lend、show、send、pass + 物品 + to + 人，表示把東西交到某人手上。",
+    "example": "Please give that storybook to me.",
+    "trap": "for 通常搭配 buy、make 這類「替某人做／買」的動詞。"
+  },
+  {
+    "tag": 25,
+    "cat": "時態與動詞",
+    "title": "喜好動詞後接動名詞 (like + V-ing)",
+    "rule": "like 後面若要直接接另一個動作，通常改為 V-ing（動名詞）。",
+    "example": "Henry really likes swimming in summer.",
+    "trap": "like 後面不能接加 s 的動詞或過去式；invite 要去 e 再加 ing。"
+  },
+  {
+    "tag": 26,
+    "cat": "疑問詞與簡答",
+    "title": "疑問詞：詢問頻率 (How often)",
+    "rule": "回答為 Once a week、Twice a month、Every day（多常一次）時，問句用 How often。",
+    "example": "How often do you practice the piano? Twice a week.",
+    "trap": "How many 問數量、How much 問價錢、How long 問時間長度。"
+  },
+  {
+    "tag": 27,
+    "cat": "句型與連接詞",
+    "title": "肯定祈使句：原形動詞開頭",
+    "rule": "請別人或指示別人做某事時，句首直接用「原形動詞」開頭。",
+    "example": "Brush your teeth before you go to bed.",
+    "trap": "句首不可加 s、不可用 V-ing，也不可用 To + V。"
+  },
+  {
+    "tag": 28,
+    "cat": "時間與頻率",
+    "title": "時間讀法：half past / quarter past / quarter to",
+    "rule": "30 分用 half past；15 分用 a quarter past；45 分用 a quarter to（差 15 分到下一個整點）。",
+    "example": "It's 4:45. = It is a quarter to five.",
+    "trap": "聽到 to 代表「還沒到」那個整點（4:45 是 a quarter to five，不是 four）。"
+  },
+  {
+    "tag": 29,
+    "cat": "疑問詞與簡答",
+    "title": "簡答一致：問句用什麼開頭，簡答就用什麼",
+    "rule": "Do→do/don't、Does→does/doesn't、Can→can/can't、Is there→there is、Are you→I am。",
+    "example": "Do you have to go on time? No, I don't.",
+    "trap": "Do you have to... 是一般動詞問句，不可回答 No, I haven't。"
+  },
+  {
+    "tag": 30,
+    "cat": "介系詞與片語",
+    "title": "固定片語與介系詞（閱讀 P1&P2 強化）",
+    "rule": "常見固定搭配：on time（準時）、important for（對…重要）、for sale（出售中）、go to the doctor（看醫生）、on the corner（在轉角）、next to（在旁邊）、take off（脫下）、go into（走進）、go to school（去上學）。",
+    "example": "We have to be in the classroom on time.",
+    "trap": "這些介系詞為固定慣用語，不可隨意替換。"
+  },
+  {
+    "tag": 31,
+    "cat": "名詞與數量",
+    "title": "序數用法：the + 序數 + 名詞",
+    "rule": "定冠詞 the 或所有格後面表達「第幾個／順序」時，要使用序數（first、second、third、sixth、ninth）。",
+    "example": "Amy is the sixth person in the line.",
+    "trap": "one/nine 是基數（數量），twice 是頻率（兩次），不能用來表示順序。"
+  },
+  {
+    "tag": 32,
+    "cat": "代名詞與所有格",
+    "title": "所有格形容詞：置於名詞前",
+    "rule": "名詞前面表達「誰的」，必須使用所有格：my、your、his、her、our、their。",
+    "example": "We are doing our homework together.",
+    "trap": "主格（we/I）與受格（us/me）不可直接放在名詞前面。"
+  },
+  {
+    "tag": 33,
+    "cat": "時態與動詞",
+    "title": "複數主詞與進行式一致 (children / A and B)",
+    "rule": "不規則複數名詞（children、men、women）或 A and B（Jessie and her friend）皆為複數主詞，be 動詞必須用 are。",
+    "example": "The children are playing in the park now.",
+    "trap": "children 字尾沒有 s，但仍是複數，不可配 is playing。"
+  },
+  {
+    "tag": 34,
+    "cat": "時態與動詞",
+    "title": "三單動詞拼字變化 (-s / -es / -ies)",
+    "rule": "一般加 s（reads、speaks）；字尾 o / s / x / ch / sh 加 es（goes、brushes、stretches）；字尾「子音 + y」去 y 加 ies（studies）。",
+    "example": "She studies English every day.",
+    "trap": "不可拼成 studys 或 brushs；Right now 出現時要改用進行式 is teaching。"
+  },
+  {
+    "tag": 35,
+    "cat": "時態與動詞",
+    "title": "對等動詞時態一致 (A and B)",
+    "rule": "同一句中由 and 連接的兩個或多個動詞，時態與主詞變化必須保持一致。",
+    "example": "He yawns, stretches, and gets out of bed.",
+    "trap": "前面的動詞加了 s/es，後面的動詞不可突然變成原形或過去式。"
+  },
+  {
+    "tag": 36,
+    "cat": "疑問詞與簡答",
+    "title": "疑問詞辨析：When / Where / What",
+    "rule": "When 問時間（at ten o'clock / On Fridays）；Where 問地點（next to the school）；What 問事物（comic books）。",
+    "example": "When do you have P.E. class? At ten o'clock.",
+    "trap": "先看答句回答的是時間、地點還是物品，再決定疑問詞。"
+  },
+  {
+    "tag": 37,
+    "cat": "名詞與數量",
+    "title": "不可數修飾詞與存在句進階 (much / There is/are)",
+    "rule": "time 為不可數名詞，肯定句表「充裕的時間」用 much；no class 為單數用 There is；some noises 為複數用 There are。",
+    "example": "Suddenly, there are some noises outside.",
+    "trap": "不可用 many 修飾不可數名詞 time；看到 noises 字尾有 s 要配 are。"
+  }
+];
+
+function switchGrammarStageSafe(stage) {
+  if (!confirmLeaveCurrentQuiz()) return;
+  isQuizActive = false;
+  isAnswering = false;
+  isPaused = false;
+  isAudioPlayingPhase = false;
+  document.getElementById("pause-overlay").style.display = "none";
+  switchGrammarStage(stage);
+}
+
+function switchGrammarStage(stage) {
+  stopAllAudio();
+  cancelAutoNextTimer();
+  stopQuestionTimer();
+  currentGrammarStage = stage;
+  const subBtns = document.querySelectorAll("#grammar-subnav .sub-btn");
+  subBtns.forEach(b => b.classList.remove("active"));
+  if (stage === "review") {
+    if (subBtns[1]) subBtns[1].classList.add("active");
+    renderGrammarReviewScreen();
+  } else {
+    if (subBtns[0]) subBtns[0].classList.add("active");
+    setupStartScreen();
+  }
+}
+
+function renderGrammarCategoryButtons() {
+  const container = document.getElementById("grammar-cat-filters");
+  if (!container) return;
+  const counts = { all: GRAMMAR_RULES_DATA.length };
+  GRAMMAR_RULES_DATA.forEach(r => {
+    counts[r.cat] = (counts[r.cat] || 0) + 1;
+  });
+  container.innerHTML = "";
+  Object.keys(counts).forEach(cat => {
+    const btn = document.createElement("button");
+    btn.className = "vocab-cat-btn" + (currentGrammarCategory === cat ? " active" : "");
+    btn.textContent = (cat === "all" ? "全部顯示" : cat) + ` (${counts[cat]})`;
+    btn.onclick = () => {
+      currentGrammarCategory = cat;
+      renderGrammarCategoryButtons();
+      renderGrammarRulesList();
+    };
+    container.appendChild(btn);
+  });
+}
+
+function onGrammarSearchInput(val) {
+  grammarSearchQuery = (val || "").trim().toLowerCase();
+  renderGrammarRulesList();
+}
+
+function renderGrammarRulesList() {
+  const container = document.getElementById("grammar-rules-container");
+  const countElem = document.getElementById("grammar-review-count");
+  if (!container) return;
+
+  const filtered = GRAMMAR_RULES_DATA.filter(r => {
+    const matchCat = (currentGrammarCategory === "all") || (r.cat === currentGrammarCategory);
+    if (!matchCat) return false;
+    if (!grammarSearchQuery) return true;
+    const text = (r.title + " " + r.rule + " " + r.example + " " + r.trap).toLowerCase();
+    return text.includes(grammarSearchQuery);
+  });
+
+  if (countElem) countElem.textContent = `顯示 ${filtered.length} / ${GRAMMAR_RULES_DATA.length} 條`;
+
+  container.innerHTML = "";
+  if (filtered.length === 0) {
+    container.innerHTML = `<div style="color:#64748b; padding:20px; text-align:center;">找不到符合條件的文法規則</div>`;
+    return;
+  }
+
+  filtered.forEach(r => {
+    const card = document.createElement("div");
+    card.className = "grammar-rule-card";
+    const safeEx = r.example.replace(/'/g, "\\'");
+    card.innerHTML = `
+      <div class="grammar-rule-header">
+        <span class="grammar-rule-title">#${r.tag + 1} ${r.title}</span>
+        <span class="grammar-cat-pill">${r.cat}</span>
+      </div>
+      <div class="guide-item-desc" style="margin-bottom:8px;">${r.rule}</div>
+      <div class="guide-item-sample" style="margin-bottom:8px;">
+        <span>🗣️ 例句：<b>${r.example}</b></span>
+        <button class="play-sample-btn" onclick="playSpeech('${safeEx}')">🔊 聽例句</button>
+      </div>
+      <div class="guide-trap-box">⚠️ 常見陷阱：${r.trap}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function renderGrammarReviewScreen() {
+  isQuizActive = false;
+  isAudioPlayingPhase = false;
+  stopAllAudio();
+  cancelAutoNextTimer();
+  stopQuestionTimer();
+  hideAllScreens();
+  const screen = document.getElementById("grammar-review-screen");
+  if (screen) screen.style.display = "flex";
+  renderGrammarCategoryButtons();
+  renderGrammarRulesList();
+}
+// =========================================

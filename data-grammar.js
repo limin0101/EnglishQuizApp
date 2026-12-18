@@ -1,7 +1,7 @@
 /**
  * ===================================================================
  * @file data-grammar.js
- * @description 文法 500 題生成引擎 (修正拼字錯誤與不規則複數自然語境)
+ * @description 文法 570 題生成引擎 (38大考點：原 30 考點 + 閱讀 P1&P2 新增 8 考點)
  * ===================================================================
  */
 
@@ -36,7 +36,7 @@ function generate500GrammarQuestions() {
     { subject: "The phone", actIng: "ringing", actS: "rings", actBase: "ring", label: "電話正在響", after: "Please answer it." }
   ];
 
-  // 修正 4：否定祈使句場景池 (定義明確動詞變化，避免 makeing/runing 拼字錯誤與 No V-ing 標語爭議)
+  // 否定祈使句場景池
   const dynamicImperativePool = [
     { promptSuffix: "loud noise here. People are studying inside.", verb: "make", verbS: "Makes", toVerb: "To make", correct: "Don't make", hint: "勸阻製造噪音" },
     { promptSuffix: "in the hallway! It is very dangerous.", verb: "run", verbS: "Runs", toVerb: "To run", correct: "Don't run", hint: "勸阻在走廊奔跑" },
@@ -68,7 +68,7 @@ function generate500GrammarQuestions() {
     { singular: "marker", plural: "markers", hint: "彩色筆" }
   ];
 
-  // 修正 5：為不規則複數名詞配備各自合乎邏輯的自然語境句
+  // 為不規則複數名詞配備各自合乎邏輯的自然語境句
   const personIrregularNouns = [
     { sing: "child", plur: "children", hint: "小孩", prompt: "There are three ______ playing happily in the park." },
     { sing: "man", plur: "men", hint: "男人", prompt: "There are two tall ______ talking in front of the bank." },
@@ -112,9 +112,9 @@ function generate500GrammarQuestions() {
 
   const generated = [];
 
-  for (let i = 0; i < 500; i++) {
-    const type = i % 30;
-    const k = Math.floor(i / 30);
+  for (let i = 0; i < 570; i++) {
+    const type = i % 38;
+    const k = Math.floor(i / 38);
 
     const vhc = pick(vehicles);
     const tm = pick(times);
@@ -388,7 +388,6 @@ function generate500GrammarQuestions() {
         break;
 
       case 19: {
-        // 受格代名詞：動詞或介系詞後面用受格
         const objPool = [
           { s: "The teacher is talking to ______. Please listen carefully.", ans: "us", opts: ["us", "we", "our", "ours"], who: "我們" },
           { s: "Tina is my good friend. I often play with ______ after school.", ans: "her", opts: ["her", "she", "hers", "he"], who: "她（Tina）" },
@@ -415,7 +414,6 @@ function generate500GrammarQuestions() {
       }
 
       case 20: {
-        // 存在句：看 be 動詞後面第一個名詞決定 is / are（句子取材自 Practice 1、2）
         const therePool = [
           { s: "There ______ some milk and two apples on the kitchen table.", ans: "is", noun: "milk", kind: "不可數名詞" },
           { s: "There ______ two pillows on the bed.", ans: "are", noun: "two pillows", kind: "複數名詞" },
@@ -442,7 +440,6 @@ function generate500GrammarQuestions() {
       }
 
       case 21: {
-        // 否定句與疑問句用 any
         const anyPool = [
           { s: "There aren't ______ pictures on the bedroom wall.", noun: "pictures", kind: "複數名詞" },
           { s: "There isn't ______ shampoo in the bathroom.", noun: "shampoo", kind: "不可數名詞" },
@@ -466,7 +463,6 @@ function generate500GrammarQuestions() {
       }
 
       case 22: {
-        // because 後面接「原因」（句子取材自 Practice 1、2）
         const becausePool = [
           { s: "Sally is very sad ______ her parents cannot come to her birthday party.", why: "父母不能來參加生日派對" },
           { s: "Kathy is thin ______ she runs in the park every day.", why: "每天在公園跑步" },
@@ -491,7 +487,6 @@ function generate500GrammarQuestions() {
       }
 
       case 23: {
-        // but 連接前後相反的內容（句子取材自 Practice 1、2）
         const butPool = [
           { s: "Frank can play the guitar, ______ he cannot drive a car.", pair: "會彈吉他／不會開車" },
           { s: "Kathy's favorite food is hamburgers, ______ she is not fat.", pair: "愛吃漢堡／卻不胖" },
@@ -515,7 +510,6 @@ function generate500GrammarQuestions() {
       }
 
       case 24: {
-        // give / lend / show / send / pass + 物品 + to + 人
         const toPool = [
           { s: "Please give that storybook ______ me.", v: "give" },
           { s: "Can you lend some money ______ me?", v: "lend" },
@@ -539,7 +533,6 @@ function generate500GrammarQuestions() {
       }
 
       case 25: {
-        // like + V-ing（句子取材自 Practice 1、2）
         const likePool = [
           { s: "Henry really likes ______ in the swimming pool in summer.", ing: "swimming", s3: "swims", past: "swam", bad: "swimmed", badTip: "swim 的過去式是 swam，沒有 swimmed 這個字。" },
           { s: "Kathy likes ______ books in her free time.", ing: "reading", s3: "reads", past: "read", bad: "to reads", badTip: "to 後面要接原形動詞 read，不能加 s。" },
@@ -563,7 +556,6 @@ function generate500GrammarQuestions() {
       }
 
       case 26: {
-        // How often 問頻率（句子取材自 Practice 1、2）
         const oftenPool = [
           { s: "______ do you practice the piano? Twice a week.", a: "Twice a week" },
           { s: "______ does Kathy run in the park? Every day.", a: "Every day" },
@@ -587,7 +579,6 @@ function generate500GrammarQuestions() {
       }
 
       case 27: {
-        // 肯定祈使句：原形動詞開頭（句子取材自 Practice 1、2）
         const impPool = [
           { s: "______ the door quietly. The baby is sleeping.", v: "Shut", vs: "Shuts", ving: "Shutting" },
           { s: "______ your teeth before you go to bed.", v: "Brush", vs: "Brushes", ving: "Brushing" },
@@ -612,7 +603,6 @@ function generate500GrammarQuestions() {
       }
 
       case 28: {
-        // 時間讀法：half past / a quarter past / a quarter to
         const numWords = ["twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
         const h = Math.floor(Math.random() * 11) + 1;
         const kind = pick(["half", "past", "to"]);
@@ -640,9 +630,7 @@ function generate500GrammarQuestions() {
         break;
       }
 
-      case 29:
-      default: {
-        // 簡答一致：問句用什麼開頭，簡答就用什麼（句子取材自 Practice 1、2）
+      case 29: {
         const shortPool = [
           { s: "Do you have to go to school on time? No, I ______.", opts: ["don't", "haven't", "can't", "am not"], lead: "Do", tipWrong: "have to 是一般動詞片語，Do 開頭的問句要用 don't 回答。" },
           { s: "Does Kevin have to do his homework? Yes, he ______.", opts: ["does", "has", "is", "do"], lead: "Does", tipWrong: "Does 開頭的問句，簡答也要用 does。" },
@@ -662,9 +650,185 @@ function generate500GrammarQuestions() {
         item.tip = `💡【簡答一致】問句用 ${sp2.lead} 開頭，簡答就用 ${sp2.opts[0]}。`;
         break;
       }
+
+      case 30: {
+        // 固定片語與介系詞 (P1 Q53, 60-61, 84-85; P2 Q60-62, 69-70, 72, 79)
+        const phrasePool = [
+          { s: "We have to be in the classroom ______ time.", ans: "on", opts: ["on", "for", "to", "at"], explain: "on time 為固定片語，表示「準時」。" },
+          { s: "Time is very important ______ everyone.", ans: "for", opts: ["for", "in", "at", "on"], explain: "be important for someone 表示「對某人而言很重要」。" },
+          { s: "There is a nice house ______ sale near the school.", ans: "for", opts: ["for", "at", "in", "on"], explain: "for sale 為固定片語，表示「出售中／待售」。" },
+          { s: "I have a fever. I have to go to ______ doctor.", ans: "the", opts: ["the", "a", "an", "X (不填字)"], explain: "「去看醫生」在英文中慣用 go to the doctor。" },
+          { s: "The basketball court is ______ the corner of the park.", ans: "on", opts: ["on", "of", "across from", "to"], explain: "on the corner 為固定片語，表示「在轉角處」。" },
+          { s: "Next ______ the basketball court, people can play ping-pong.", ans: "to", opts: ["to", "behind", "in front of", "on"], explain: "next to 為固定片語，表示「緊鄰／在…旁邊」。" },
+          { s: "Every morning, Teddy wakes up and takes ______ his pajamas.", ans: "off", opts: ["off", "on", "in", "at"], explain: "take off 表示「脫下（衣物／睡衣）」，與 put on（穿上）相對。" },
+          { s: "After breakfast, I go ______ the classroom early.", ans: "into", opts: ["into", "on", "to be", "for"], explain: "go into 表示「走進（教室裡面）」。" },
+          { s: "Teddy always goes ______ school at seven o'clock.", ans: "to", opts: ["to", "at", "of", "in"], explain: "go to school 為固定片語，表示「去上學」。" }
+        ];
+        const ph = pick(phrasePool);
+        item.part = "固定片語與介系詞 (閱讀 P1&P2 強化)";
+        item.prompt = ph.s;
+        item.options = ph.opts;
+        item.ans = 0;
+        item.dynamicTips = {};
+        ph.opts.slice(1).forEach(o => { item.dynamicTips[o] = `${o} 不是這裡的正確搭配。${ph.explain}`; });
+        item.tip = `💡【固定片語與介系詞】${ph.explain}`;
+        break;
+      }
+
+      case 31: {
+        // 序數用法：the + 序數 + 名詞 (P1 Q55; P2 Q59)
+        const ordPool = [
+          { s: "Amy is the ______ person in the line.", ans: "sixth", opts: ["sixth", "nine", "one", "twice"], hint: "第六位" },
+          { s: "My grandparents live on the ______ floor.", ans: "first", opts: ["first", "one", "once", "two"], hint: "一樓（第一層）" },
+          { s: "This is my ______ time visiting Taipei.", ans: "second", opts: ["second", "two", "twice", "three"], hint: "第二次" },
+          { s: "March is the ______ month of the year.", ans: "third", opts: ["third", "three", "twice", "four"], hint: "第三個月" },
+          { s: "Today is my brother's ______ birthday.", ans: "ninth", opts: ["ninth", "nine", "one", "twice"], hint: "九歲（第九個）生日" }
+        ];
+        const ord = pick(ordPool);
+        item.part = "序數用法：the + 序數 + 名詞";
+        item.prompt = ord.s;
+        item.options = ord.opts;
+        item.ans = 0;
+        item.dynamicTips = {};
+        ord.opts.slice(1).forEach(o => {
+          if (["twice", "once"].includes(o)) item.dynamicTips[o] = `${o} 是頻率次數（一次／兩次），不能用來表示順序（${ord.hint}）。`;
+          else item.dynamicTips[o] = `${o} 是基數（數量），定冠詞 the 或所有格後表達順序「${ord.hint}」要使用序數 ${ord.ans}。`;
+        });
+        item.tip = `💡【序數用法】表達第幾個／順序（${ord.hint}）時，名詞前要使用序數 ${ord.ans}。`;
+        break;
+      }
+
+      case 32: {
+        // 所有格形容詞：名詞前用所有格 (P1 Q64; P2 Q53, 78)
+        const possPool = [
+          { s: "We are doing ______ homework together.", ans: "our", opts: ["our", "us", "we", "ours"], who: "我們的" },
+          { s: "I get up early and wash ______ face every morning.", ans: "my", opts: ["my", "me", "I", "your"], who: "我的" },
+          { s: "My mother is fixing ______ bike in the yard.", ans: "her", opts: ["her", "she", "hers", "his"], who: "她的" },
+          { s: "When Amy arrives, her classmates are checking ______ homework.", ans: "their", opts: ["their", "them", "they", "theirs"], who: "他們的" },
+          { s: "Teddy wakes up and takes off ______ pajamas.", ans: "his", opts: ["his", "he", "him", "her"], who: "他的" }
+        ];
+        const po = pick(possPool);
+        item.part = "所有格形容詞：置於名詞前";
+        item.prompt = po.s;
+        item.options = po.opts;
+        item.ans = 0;
+        item.dynamicTips = {};
+        po.opts.slice(1).forEach(o => {
+          if (["we", "I", "she", "they", "he"].includes(o)) item.dynamicTips[o] = `${o} 是主格，只能當主詞，不能放在名詞前當「${po.who}」。`;
+          else if (["us", "me", "them", "him"].includes(o)) item.dynamicTips[o] = `${o} 是受格，後面不能直接接名詞，需改用所有格 ${po.ans}。`;
+          else if (["ours", "hers", "theirs"].includes(o)) item.dynamicTips[o] = `${o} 是所有格代名詞，後面不能再接名詞，需用所有格 ${po.ans}。`;
+          else item.dynamicTips[o] = `請核對主詞人稱與性別，這裡應該用「${po.who}」(${po.ans})。`;
+        });
+        item.tip = `💡【所有格】名詞前面用來表達「誰的」，必須使用所有格形容詞（此處為 ${po.ans}，${po.who}）。`;
+        break;
+      }
+
+      case 33: {
+        // 不規則複數名詞搭配動詞與進行式 (P1 Q57, 59; P2 Q55, 65)
+        const irrProgPool = [
+          { s: "The children ______ in the park now.", ans: "are playing", opts: ["are playing", "is playing", "is play", "plays"], subj: "children" },
+          { s: "Look! The men ______ in front of the bank.", ans: "are talking", opts: ["are talking", "is talking", "is talk", "talks"], subj: "men" },
+          { s: "Three women ______ together in the supermarket right now.", ans: "are shopping", opts: ["are shopping", "is shopping", "is shop", "shops"], subj: "women" },
+          { s: "What ______ Jessie and her friend doing?", ans: "are", opts: ["are", "is", "am", "do"], subj: "Jessie and her friend" }
+        ];
+        const ip = pick(irrProgPool);
+        item.part = "複數主詞與進行式一致 (children / A and B)";
+        item.prompt = ip.s;
+        item.options = ip.opts;
+        item.ans = 0;
+        item.dynamicTips = {};
+        ip.opts.slice(1).forEach(o => {
+          if (o.startsWith("is ") && o.endsWith("ing")) item.dynamicTips[o] = `${ip.subj} 是複數主詞，進行式 be 動詞必須用 are，不能用單數 is！`;
+          else if (o === "is") item.dynamicTips[o] = `${ip.subj} 代表兩個人（複數），be 動詞要用 are，不能用 is。`;
+          else if (o === "am") item.dynamicTips[o] = "am 只能搭配第一人稱單數 I。";
+          else if (o === "do") item.dynamicTips[o] = "句尾有 V-ing（doing），進行式問句要搭配 be 動詞 are，不能用助動詞 do。";
+          else item.dynamicTips[o] = `現在進行式需要複數 be 動詞 are + V-ing（${ip.ans}）。`;
+        });
+        item.tip = `💡【複數進行式】${ip.subj} 為複數主詞，搭配 now / doing 須使用 ${ip.ans}。`;
+        break;
+      }
+
+      case 34: {
+        // 三單動詞拼字變化：-es / -ies (P1 Q51, 81-83; P2 Q56, 81-85)
+        const spellPool = [
+          { s: "Amy likes English very much. She ______ English every day.", ans: "studies", opts: ["studies", "studys", "study", "studying"], rule: "字尾為「子音 + y」，三單須去 y 加 ies。" },
+          { s: "Every morning when the alarm clock ______ off, Teddy wakes up.", ans: "goes", opts: ["goes", "go", "went", "going"], rule: "go 字尾為 o，三單須加 es 變為 goes。" },
+          { s: "He washes his face and ______ his teeth every morning.", ans: "brushes", opts: ["brushes", "brushs", "brush", "brushed"], rule: "brush 字尾為 sh，三單須加 es 變為 brushes。" },
+          { s: "Mr. Brown always ______ English in class.", ans: "speaks", opts: ["speaks", "speak", "is speaking", "speaking"], rule: "always 表常態習慣，三單動詞字尾加 s（speaks）。" },
+          { s: "Peggy ______ the newspaper every morning.", ans: "reads", opts: ["reads", "read", "reading", "look"], rule: "「看報紙」用 read，三單加 s 變為 reads。" },
+          { s: "Right now, Mr. Brown ______ the students a new song.", ans: "is teaching", opts: ["is teaching", "teaches", "teach", "teaching"], rule: "Right now 代表此時此刻正在發生，須用現在進行式 is teaching。" }
+        ];
+        const sp3 = pick(spellPool);
+        item.part = "三單動詞拼字變化與時態提示詞 (-es / -ies)";
+        item.prompt = sp3.s;
+        item.options = sp3.opts;
+        item.ans = 0;
+        item.dynamicTips = {};
+        sp3.opts.slice(1).forEach(o => { item.dynamicTips[o] = `選項 ${o} 不符合本句的主詞變化或時態。${sp3.rule}`; });
+        item.tip = `💡【三單變化與時態】${sp3.rule}`;
+        break;
+      }
+
+      case 35: {
+        // 對等動詞時態一致 (P1 Q82-83)
+        const parPool = [
+          { s: "He yawns, ______, and gets out of bed every morning.", ans: "stretches", opts: ["stretches", "stretch", "stretched", "stretching"], ref: "yawns / gets" },
+          { s: "Teddy washes his face and ______ his teeth before school.", ans: "brushes", opts: ["brushes", "brush", "brushed", "brushing"], ref: "washes" },
+          { s: "My sister opens the door and ______ the light.", ans: "turns on", opts: ["turns on", "turn on", "turned on", "turning on"], ref: "opens" },
+          { s: "Every night, Ben reads a book and ______ to music.", ans: "listens", opts: ["listens", "listen", "listened", "listening"], ref: "reads" }
+        ];
+        const pr = pick(parPool);
+        item.part = "對等動詞時態一致 (A and B)";
+        item.prompt = pr.s;
+        item.options = pr.opts;
+        item.ans = 0;
+        item.dynamicTips = {};
+        pr.opts.slice(1).forEach(o => { item.dynamicTips[o] = `同一句的平行動詞 ${pr.ref} 為三單現在式，因此這裡的動詞也要保持一致（${pr.ans}）。`; });
+        item.tip = `💡【對等動詞一致】前後動作由 and 連接，時態須與 ${pr.ref} 一致，故選 ${pr.ans}。`;
+        break;
+      }
+
+      case 36: {
+        // 疑問詞辨析：When / Where / What (P1 Q62; P2 Q64)
+        const whPool = [
+          { s: "______ do you have P.E. class? I have P.E. class at ten o'clock.", ans: "When", opts: ["When", "Where", "What", "Who"], cue: "at ten o'clock（時間）" },
+          { s: "______ is the library? It is next to the school.", ans: "Where", opts: ["Where", "When", "What", "How"], cue: "next to the school（地點）" },
+          { s: "______ does Helen buy every month? She buys two comic books.", ans: "What", opts: ["What", "When", "Where", "Why"], cue: "two comic books（物品）" },
+          { s: "______ does Amy watch English videos? On Fridays.", ans: "When", opts: ["When", "Where", "What", "Who"], cue: "On Fridays（星期／時間）" }
+        ];
+        const wh = pick(whPool);
+        item.part = "疑問詞辨析：When / Where / What";
+        item.prompt = wh.s;
+        item.options = wh.opts;
+        item.ans = 0;
+        item.dynamicTips = {};
+        wh.opts.slice(1).forEach(o => { item.dynamicTips[o] = `答句回答的是 ${wh.cue}，不適合用 ${o} 提問，應使用 ${wh.ans}。`; });
+        item.tip = `💡【疑問詞】答句關鍵資訊為 ${wh.cue}，故問句使用 ${wh.ans}。`;
+        break;
+      }
+
+      case 37:
+      default: {
+        // 不可數修飾詞與存在句單複數 (P1 Q65, 67, 70; P2 Q57, 71, 80)
+        const qtyPool = [
+          { s: "In the country, I can have ______ time for breakfast.", ans: "much", opts: ["much", "many", "too", "a"], explain: "time（時間）是不可數名詞，肯定句表「充裕的時間」用 much。" },
+          { s: "Suddenly, there ______ some noises outside the classroom.", ans: "are", opts: ["are", "is", "am", "be"], explain: "some noises 字尾有 s（複數名詞），存在句必須用 There are。" },
+          { s: "There ______ no class in the afternoon, so I can play.", ans: "is", opts: ["is", "are", "am", "do"], explain: "no class 為單數名詞，存在句必須使用 There is。" },
+          { s: "______ there three bedrooms upstairs?", ans: "Are", opts: ["Are", "Is", "Do", "Am"], explain: "three bedrooms 為複數名詞，疑問句存在句開頭用 Are there。" }
+        ];
+        const qt = pick(qtyPool);
+        item.part = "不可數修飾詞與存在句進階 (much / There is/are)";
+        item.prompt = qt.s;
+        item.options = qt.opts;
+        item.ans = 0;
+        item.dynamicTips = {};
+        qt.opts.slice(1).forEach(o => { item.dynamicTips[o] = `選項 ${o} 不正確。${qt.explain}`; });
+        item.tip = `💡【文法強化】${qt.explain}`;
+        break;
+      }
     }
 
-    item.qId = generateQuestionHash("g500_v11_" + i + "_" + item.prompt);
+    item.qId = generateQuestionHash("g570_v12_" + i + "_" + item.prompt);
     generated.push(item);
   }
 
